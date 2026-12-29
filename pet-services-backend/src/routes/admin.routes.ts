@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { asyncHandler } from '../lib/async-handler';
 import { analyticsController } from '../controllers/analytics.controller';
+import { contentController } from '../controllers/content.controller';
+import { reviewController } from '../controllers/review.controller';
 import { adminController } from '../controllers/admin.controller';
 import { authenticate, requireRole } from '../middleware/auth.middleware';
 
@@ -9,6 +11,18 @@ const router = Router();
 router.use(authenticate, requireRole('admin'));
 
 router.get('/analytics', asyncHandler(analyticsController.admin));
+router.get('/articles', asyncHandler(contentController.allArticles));
+router.post('/articles', asyncHandler(contentController.createArticle));
+router.patch('/articles/:id', asyncHandler(contentController.updateArticle));
+router.delete('/articles/:id', asyncHandler(contentController.deleteArticle));
+router.post('/parks', asyncHandler(contentController.createPark));
+router.patch('/parks/:id', asyncHandler(contentController.updatePark));
+router.delete('/parks/:id', asyncHandler(contentController.deletePark));
+router.post('/doctors', asyncHandler(contentController.createDoctor));
+router.patch('/doctors/:id', asyncHandler(contentController.updateDoctor));
+router.delete('/doctors/:id', asyncHandler(contentController.deleteDoctor));
+router.get('/reviews', asyncHandler(reviewController.adminList));
+router.patch('/reviews/:id', asyncHandler(reviewController.moderate));
 router.get('/stats', asyncHandler(adminController.getStats));
 router.get('/providers', asyncHandler(adminController.getProviders));
 router.patch('/providers/:id/approve', asyncHandler(adminController.approveProvider));

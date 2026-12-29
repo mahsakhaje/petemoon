@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
+import { withRatings } from '../lib/ratings';
 import { AuthRequest } from '../middleware/auth.middleware';
 
 const updateProfileSchema = z.object({
@@ -62,13 +63,13 @@ export const providerController = {
       prisma.provider.count({ where }),
     ]);
 
-    res.json({ data: providers, total, page, limit });
+    res.json({ data: await withRatings('PROVIDER', providers), total, page, limit });
   },
 
   async getPublic(req: AuthRequest, res: Response): Promise<void> {
     const provider = await prisma.provider.findFirst({
       where: { id: req.params.id, isApproved: true, isActive: true },
-      select: { ...publicFields, services: { where: { isActive: true } } },
+      select: { ...publicFields, services: { where: { isActive: true } }, doctors: true },
     });
 
     if (!provider) {
@@ -76,7 +77,8 @@ export const providerController = {
       return;
     }
 
-    res.json(provider);
+    const [rated] = await withRatings('PROVIDER', [provider]);
+    res.json({ ...rated, doctors: await withRatings('DOCTOR', provider.doctors) });
   },
 
   async getProfile(req: AuthRequest, res: Response): Promise<void> {

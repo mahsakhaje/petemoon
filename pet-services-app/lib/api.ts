@@ -1,6 +1,6 @@
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
 
-export type ProviderType = 'CLINIC' | 'SHOP' | 'BOARDING';
+export type ProviderType = 'CLINIC' | 'SHOP' | 'BOARDING' | 'TRAINER';
 
 export interface Service {
   id: string;
@@ -20,9 +20,45 @@ export interface Provider {
   imageUrl: string | null;
   features: string[];
   services: Service[];
+  rating: number | null;
+  reviewCount: number;
+  doctors?: Doctor[];
 }
 
-export const routes: Record<ProviderType, 'clinic' | 'petshop' | 'boarding'> = {
+export interface Doctor {
+  id: string;
+  name: string;
+  specialty: string | null;
+  rating: number | null;
+  reviewCount: number;
+  provider?: { id: string; name: string };
+}
+
+export interface Park {
+  id: string;
+  name: string;
+  description: string | null;
+  address: string | null;
+  contactPhone: string | null;
+  hours: string | null;
+  imageUrl: string | null;
+  features: string[];
+  rating: number | null;
+  reviewCount: number;
+}
+
+export interface Article {
+  id: string;
+  title: string;
+  category: string;
+  summary: string;
+  content: string;
+  imageUrl: string | null;
+  createdAt: string;
+}
+
+export const routes: Record<ProviderType, 'clinic' | 'petshop' | 'boarding' | 'trainer'> = {
+  TRAINER: 'trainer',
   CLINIC: 'clinic',
   SHOP: 'petshop',
   BOARDING: 'boarding',

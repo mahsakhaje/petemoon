@@ -1,0 +1,19 @@
+'use client';
+
+import { ContentManager } from '@/components/content-manager';
+
+export default function Page() {
+  return (
+    <ContentManager title="پارک‌ها" listPath="/parks" savePath="/admin/parks" titleKey="name"
+      fields={[
+        { key: 'name', label: 'نام', required: true },
+        { key: 'description', label: 'توضیح', type: 'textarea' },
+        { key: 'address', label: 'نشانی' },
+        { key: 'contactPhone', label: 'تلفن' },
+        { key: 'hours', label: 'ساعت کار' },
+        { key: 'features', label: 'امکانات (هر مورد در یک خط)', type: 'list' },
+        { key: 'imageUrl', label: 'آدرس تصویر (اختیاری)' },
+      ]}
+    />
+  );
+}

@@ -5,6 +5,7 @@ import { Provider, ProviderType, routes } from '@/lib/api';
 import { useApi } from '@/lib/hooks';
 import ProviderImage from './ProviderImage';
 import Status from './Status';
+import Rating from './Rating';
 
 export default function HomeProviders({ type, title }: { type: ProviderType; title: string }) {
   const { data, error } = useApi<{ data: Provider[] }>(`/providers?type=${type}&limit=2`);
@@ -22,7 +23,10 @@ export default function HomeProviders({ type, title }: { type: ProviderType; tit
           {data.data.map((p) => (
             <Link key={p.id} href={`/${routes[type]}/${p.id}`} className="bg-white rounded-xl shadow-sm overflow-hidden">
               <ProviderImage url={p.imageUrl} name={p.name} className="w-full h-40" />
-              <h3 className="p-4 font-semibold text-gray-800 line-clamp-1">{p.name}</h3>
+              <div className="p-3">
+                <h3 className="font-semibold text-gray-800 line-clamp-1">{p.name}</h3>
+                <Rating value={p.rating} count={p.reviewCount} />
+              </div>
             </Link>
           ))}
         </div>

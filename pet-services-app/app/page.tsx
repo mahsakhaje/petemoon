@@ -1,7 +1,6 @@
 import Link from 'next/link';
-import CategoryCard from '@/components/CategoryCard';
+import ParkList from '@/components/ParkList';
 import HomeProviders from '@/components/HomeProviders';
-import { parks } from '@/data/mockData';
 
 export default function Home() {
   return (
@@ -37,24 +36,18 @@ export default function Home() {
         </Link>
       </section>
 
-      {/* Parks Section */}
-      <section className="px-6 mb-8">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-gray-800">پارک‌های پت‌فرندلی</h2>
-          <Link href="/park" className="text-orange-500 text-sm font-medium hover:text-orange-600">
-            مشاهده همه
-          </Link>
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          {parks.slice(0, 2).map((park) => (
-            <CategoryCard key={park.id} {...park} />
-          ))}
-        </div>
-      </section>
-
       <HomeProviders type="CLINIC" title="کلینیک‌های دامپزشکی" />
       <HomeProviders type="SHOP" title="پت‌شاپ‌ها" />
       <HomeProviders type="BOARDING" title="پانسیون‌ها" />
+      <HomeProviders type="TRAINER" title="مربی‌ها" />
+
+      <section className="px-6 mb-8">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-bold text-gray-800">پارک‌های پت‌فرندلی</h2>
+          <Link href="/park" className="text-orange-500 text-sm font-medium">مشاهده همه</Link>
+        </div>
+        <ParkList limit={2} />
+      </section>
     </div>
   );
 }

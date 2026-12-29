@@ -9,6 +9,8 @@ import ContactActions from './ContactActions';
 import FavoriteButton from './FavoriteButton';
 import ProviderImage from './ProviderImage';
 import Status from './Status';
+import Rating from './Rating';
+import Reviews from './Reviews';
 
 export default function ProviderDetail({ id, type }: { id: string; type: ProviderType }) {
   const { data: provider, error } = useApi<Provider>(`/providers/${encodeURIComponent(id)}`);
@@ -30,7 +32,8 @@ export default function ProviderDetail({ id, type }: { id: string; type: Provide
 
       <div className="px-6 py-6 space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800 mb-2">{provider.name}</h1>
+          <h1 className="text-2xl font-bold text-gray-800 mb-1">{provider.name}</h1>
+          <p className="mb-2"><Rating value={provider.rating} count={provider.reviewCount} /></p>
           <p className="text-gray-600 leading-relaxed">{provider.description}</p>
         </div>
 
@@ -48,10 +51,24 @@ export default function ProviderDetail({ id, type }: { id: string; type: Provide
           <p>{provider.hours}</p>
         </div>
 
+        {!!provider.doctors?.length && (
+          <div className="space-y-2">
+            <h2 className="text-lg font-bold text-gray-800">پزشکان</h2>
+            {provider.doctors.map((d) => (
+              <Link key={d.id} href={`/doctor/${d.id}`} className="bg-white rounded-xl border border-gray-200 p-3 flex justify-between gap-3">
+                <span className="font-medium text-gray-800">{d.name}</span>
+                <Rating value={d.rating} count={d.reviewCount} />
+              </Link>
+            ))}
+          </div>
+        )}
+
         <ContactActions name={provider.name} phone={provider.contactPhone ?? ''} address={provider.address ?? ''}
           target={`${route}:${provider.id}`} />
 
         {type === 'SHOP' ? <OrderForm provider={provider} /> : <BookingForm provider={provider} />}
+
+        <Reviews targetType="PROVIDER" targetId={provider.id} />
       </div>
     </div>
   );

@@ -10,6 +10,10 @@ import orderRoutes from './routes/order.routes';
 import adminRoutes from './routes/admin.routes';
 import userRoutes from './routes/user.routes';
 import eventRoutes from './routes/event.routes';
+import articleRoutes from './routes/article.routes';
+import parkRoutes from './routes/park.routes';
+import doctorRoutes from './routes/doctor.routes';
+import reviewRoutes from './routes/review.routes';
 import { errorHandler } from './middleware/error.middleware';
 
 
@@ -27,6 +31,10 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/events', eventRoutes);
+app.use('/api/articles', articleRoutes);
+app.use('/api/parks', parkRoutes);
+app.use('/api/doctors', doctorRoutes);
+app.use('/api/reviews', reviewRoutes);
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });

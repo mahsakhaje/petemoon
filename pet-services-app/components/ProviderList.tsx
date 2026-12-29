@@ -6,11 +6,13 @@ import { Provider, ProviderType, routes } from '@/lib/api';
 import { useApi } from '@/lib/hooks';
 import ProviderImage from './ProviderImage';
 import Status from './Status';
+import Rating from './Rating';
 
 const titles: Record<ProviderType, string> = {
   CLINIC: 'کلینیک‌های دامپزشکی',
   SHOP: 'پت‌شاپ‌ها',
   BOARDING: 'پانسیون‌ها',
+  TRAINER: 'مربی‌ها',
 };
 
 export default function ProviderList({ type }: { type: ProviderType }) {
@@ -56,7 +58,8 @@ export default function ProviderList({ type }: { type: ProviderType }) {
               <Link key={p.id} href={`/${routes[p.type]}/${p.id}`} className="bg-white rounded-xl shadow-sm overflow-hidden flex">
                 <ProviderImage url={p.imageUrl} name={p.name} className="w-32 h-32 flex-shrink-0" />
                 <div className="flex-1 min-w-0 p-4">
-                  <h3 className="font-bold text-gray-800 mb-2">{p.name}</h3>
+                  <h3 className="font-bold text-gray-800 mb-1">{p.name}</h3>
+                  <p className="mb-1"><Rating value={p.rating} count={p.reviewCount} /></p>
                   <p className="text-sm text-gray-600 line-clamp-2">{p.description}</p>
                 </div>
               </Link>

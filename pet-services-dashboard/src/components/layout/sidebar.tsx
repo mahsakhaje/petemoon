@@ -8,6 +8,10 @@ const navItems = [
   { href: '/services', label: 'خدمات', icon: '🛠' },
   { href: '/bookings', label: 'رزروها', icon: '📅' },
   { href: '/orders', label: 'سفارش‌ها', icon: '🧾' },
+  { href: '/articles', label: 'مقاله‌ها', icon: '📝' },
+  { href: '/parks', label: 'پارک‌ها', icon: '🌳' },
+  { href: '/doctors', label: 'پزشکان', icon: '🩺' },
+  { href: '/reviews', label: 'نظرها', icon: '★' },
   { href: '/analytics', label: 'آنالیتیکس', icon: '📊' },
 ];
 export function Sidebar() { const pathname = usePathname(); return <aside className="flex w-56 shrink-0 flex-col self-stretch border-l border-[var(--border)] bg-[var(--surface)]">

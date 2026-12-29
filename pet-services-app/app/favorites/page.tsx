@@ -2,27 +2,12 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { educationalPosts, parks } from '@/data/mockData';
-import { Provider, routes } from '@/lib/api';
+import { Article, Park, Provider, routes } from '@/lib/api';
 import { useApi } from '@/lib/hooks';
 import ProviderImage from '@/components/ProviderImage';
 import { FavoriteType, toggleFavorite, useFavorites } from '@/lib/favorites';
 
-type Item = { type: FavoriteType; id: number | string; title: string; subtitle: string; image: string };
-
-const places = (type: FavoriteType, list: { id: number; name: string; address: string; image: string }[]): Item[] =>
-  list.map((x) => ({ type, id: x.id, title: x.name, subtitle: x.address, image: x.image }));
-
-const catalog: Item[] = [
-  ...places('park', parks),
-  ...educationalPosts.map((p) => ({
-    type: 'education' as const,
-    id: p.id,
-    title: p.title,
-    subtitle: p.summary,
-    image: p.image,
-  })),
-];
+type Item = { type: FavoriteType; id: string; title: string; subtitle: string; image: string };
 
 const sections: { label: string; types: FavoriteType[] }[] = [
   { label: 'کلینیک‌ها', types: ['clinic'] },
@@ -36,11 +21,15 @@ export default function FavoritesPage() {
   const favorites = useFavorites();
   const [active, setActive] = useState<string | null>(null);
 
-  const { data } = useApi<{ data: Provider[] }>('/providers?limit=100');
-  const providers: Item[] = (data?.data ?? [])
-    .filter((p) => routes[p.type])
-    .map((p) => ({ type: routes[p.type], id: p.id, title: p.name, subtitle: p.address ?? '', image: p.imageUrl ?? '' }));
-  const saved = [...providers, ...catalog].filter((item) => favorites.includes(`${item.type}:${item.id}`));
+  const providers = useApi<{ data: Provider[] }>('/providers?limit=100').data?.data ?? [];
+  const parks = useApi<{ data: Park[] }>('/parks').data?.data ?? [];
+  const articles = useApi<{ data: Article[] }>('/articles').data?.data ?? [];
+  const catalog: Item[] = [
+    ...providers.map((p) => ({ type: routes[p.type], id: p.id, title: p.name, subtitle: p.address ?? '', image: p.imageUrl ?? '' })),
+    ...parks.map((p) => ({ type: 'park' as const, id: p.id, title: p.name, subtitle: p.address ?? '', image: p.imageUrl ?? '' })),
+    ...articles.map((a) => ({ type: 'education' as const, id: a.id, title: a.title, subtitle: a.summary, image: a.imageUrl ?? '' })),
+  ];
+  const saved = catalog.filter((item) => favorites.includes(`${item.type}:${item.id}`));
   const section = sections.find((s) => s.label === active);
   const visible = section ? saved.filter((item) => section.types.includes(item.type)) : saved;
 
@@ -79,9 +68,7 @@ export default function FavoritesPage() {
           <p className="text-4xl mb-3">🤍</p>
           <p className="font-medium text-gray-800 mb-1">هنوز چیزی ذخیره نشده است</p>
           <p className="text-sm text-gray-500 mb-6">
-            {active === 'مربی‌ها'
-              ? 'بخش مربی‌ها به‌زودی اضافه می‌شود.'
-              : 'با دکمه‌ی قلب در صفحه‌ی جزئیات، موارد دلخواه را ذخیره کنید.'}
+            با دکمه‌ی قلب در صفحه‌ی جزئیات، موارد دلخواه را ذخیره کنید.
           </p>
           <Link href="/" className="inline-block bg-orange-500 text-white rounded-xl px-6 py-3 font-medium">
             رفتن به صفحه‌ی اصلی

@@ -46,6 +46,7 @@ model User {
 
   bookings Booking[]
   orders   Order[]
+  reviews  Review[]
 }
 
 model OtpCode {
@@ -78,6 +79,7 @@ model Provider {
   services Service[]
   bookings Booking[]
   orders   Order[]
+  doctors  Doctor[]
 
   @@index([type])
 }
@@ -179,4 +181,63 @@ model Event {
 
   @@index([createdAt])
   @@index([target])
+}
+
+model Doctor {
+  id         String   @id @default(uuid())
+  providerId String
+  name       String
+  specialty  String?
+  createdAt  DateTime @default(now())
+
+  provider Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@index([providerId])
+}
+
+model Park {
+  id           String   @id @default(uuid())
+  name         String
+  description  String?
+  address      String?
+  contactPhone String?
+  hours        String?
+  imageUrl     String?
+  features     String[] @default([])
+  createdAt    DateTime @default(now())
+}
+
+model Article {
+  id          String   @id @default(uuid())
+  title       String
+  category    String
+  summary     String
+  content     String
+  imageUrl    String?
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+enum ReviewTarget {
+  PROVIDER
+  DOCTOR
+  PARK
+}
+
+// targetId points to a Provider, Doctor or Park depending on targetType.
+model Review {
+  id         String       @id @default(uuid())
+  userId     String
+  targetType ReviewTarget
+  targetId   String
+  rating     Int
+  comment    String?
+  isHidden   Boolean      @default(false)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, targetType, targetId])
+  @@index([targetType, targetId])
 }
