@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import PageViews from '@/components/PageViews';
 import BottomNavigation from '@/components/BottomNavigation';
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ export default function RootLayout({
     <html lang="fa" dir="rtl">
       <body className="bg-gray-50">
         <div className="max-w-md mx-auto bg-white min-h-screen pb-20">
+          <PageViews />
           {children}
           <BottomNavigation />
         </div>

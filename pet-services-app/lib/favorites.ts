@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useSyncExternalStore } from 'react';
+import { track } from './analytics';
 
 export type FavoriteType = 'clinic' | 'petshop' | 'trainer' | 'park' | 'boarding' | 'education';
 
@@ -43,6 +44,7 @@ export function toggleFavorite(type: FavoriteType, id: number) {
     return;
   }
   window.dispatchEvent(new Event(EVENT));
+  if (next.includes(key)) track('favorite_add', key);
 }
 
 export function useFavorites(): string[] {

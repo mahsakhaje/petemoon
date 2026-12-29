@@ -162,3 +162,16 @@ model Payment {
   booking Booking? @relation(fields: [bookingId], references: [id])
   order   Order?   @relation(fields: [orderId], references: [id])
 }
+
+// Anonymous usage events sent by the customer app.
+model Event {
+  id        String   @id @default(uuid())
+  name      String
+  sessionId String
+  path      String?
+  target    String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([target])
+}

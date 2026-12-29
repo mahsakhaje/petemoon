@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import BookingButton from '@/components/BookingButton';
 import ContactActions from '@/components/ContactActions';
 import FavoriteButton from '@/components/FavoriteButton';
 import { clinics } from '@/data/mockData';
@@ -111,10 +112,8 @@ export default async function ClinicDetailPage({
           </div>
         </div>
 
-        <ContactActions name={clinic.name} phone={clinic.phone} address={clinic.address} />
-        <button className="w-full bg-orange-500 text-white rounded-xl py-3 font-medium hover:bg-orange-600 transition-colors mb-4">
-          رزرو نوبت
-        </button>
+        <ContactActions name={clinic.name} phone={clinic.phone} address={clinic.address} target={`clinic:${clinic.id}`} />
+        <BookingButton target={`clinic:${clinic.id}`} />
       </div>
     </div>
   );

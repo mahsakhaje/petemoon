@@ -1,18 +1,21 @@
 'use client';
 
 import { useState } from 'react';
+import { track } from '@/lib/analytics';
 
 interface Props {
   name: string;
   phone: string;
   address: string;
+  target: string;
 }
 
-export default function ContactActions({ name, phone, address }: Props) {
+export default function ContactActions({ name, phone, address, target }: Props) {
   const [message, setMessage] = useState('');
   const route = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address)}`;
 
   async function share() {
+    track('share_click', target);
     const data = { title: name, text: `${name}\n${address}\n${phone}`, url: window.location.href };
     try {
       if (navigator.share) {
@@ -31,10 +34,10 @@ export default function ContactActions({ name, phone, address }: Props) {
   return (
     <div className="mb-4">
       <div className="grid grid-cols-3 gap-3">
-        <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className={`${style} bg-navy-700 text-white`}>
+        <a onClick={() => track('call_click', target)} href={`tel:${phone.replace(/[^\d+]/g, '')}`} className={`${style} bg-navy-700 text-white`}>
           تماس
         </a>
-        <a href={route} target="_blank" rel="noopener noreferrer" className={`${style} bg-navy-50 text-navy-700`}>
+        <a onClick={() => track('route_click', target)} href={route} target="_blank" rel="noopener noreferrer" className={`${style} bg-navy-50 text-navy-700`}>
           مسیر
         </a>
         <button type="button" onClick={share} className={`${style} bg-navy-50 text-navy-700`}>

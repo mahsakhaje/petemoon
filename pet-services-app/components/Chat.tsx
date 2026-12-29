@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useEffect, useState } from 'react';
+import { track } from '@/lib/analytics';
 
 export default function Chat({ storageKey }: { storageKey: string }) {
   const [messages, setMessages] = useState<string[]>([]);
@@ -19,6 +20,8 @@ export default function Chat({ storageKey }: { storageKey: string }) {
     event.preventDefault();
     const value = text.trim();
     if (!value) return;
+    // Only the first message of a chat counts.
+    if (messages.length === 0) track('chat_start');
     const next = [...messages, value];
     setMessages(next);
     setText('');
