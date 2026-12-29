@@ -34,7 +34,7 @@ function subscribe(onChange: () => void) {
   };
 }
 
-export function toggleFavorite(type: FavoriteType, id: number) {
+export function toggleFavorite(type: FavoriteType, id: number | string) {
   const key = `${type}:${id}`;
   const current = parse(read());
   const next = current.includes(key) ? current.filter((k) => k !== key) : [...current, key];

@@ -11,6 +11,7 @@ enum ProviderType {
   CLINIC
   SHOP
   TRAINER
+  BOARDING
 }
 
 enum BookingStatus {
@@ -65,6 +66,10 @@ model Provider {
   type        ProviderType
   description String?
   address     String?
+  contactPhone String?
+  hours       String?
+  imageUrl    String?
+  features    String[]     @default([])
   isApproved  Boolean      @default(false)
   isActive    Boolean      @default(true)
   createdAt   DateTime     @default(now())

@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
-import { AuthGuard } from '@/components/auth-guard';
 
 interface Analytics {
   visitors: number;
@@ -62,7 +61,7 @@ function Bars({ title, rows }: { title: string; rows: [string, number][] }) {
   );
 }
 
-function Report() {
+export default function AnalyticsPage() {
   const [days, setDays] = useState(30);
   const { data, isError } = useQuery({
     queryKey: ['analytics', days],
@@ -73,7 +72,7 @@ function Report() {
     Object.entries(record).map(([key, n]): [string, number] => [labels[key] ?? key, n]);
 
   return (
-    <main className="mx-auto max-w-4xl space-y-4 p-6">
+    <div className="mx-auto max-w-4xl space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold">آنالیتیکس</h1>
         <select value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label="بازه‌ی زمانی"
@@ -109,18 +108,6 @@ function Report() {
           </div>
         </>
       )}
-    </main>
+    </div>
   );
-}
-
-export default function AnalyticsPage() {
-  // The token lives in localStorage, so render only in the browser.
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-
-  return mounted ? (
-    <AuthGuard>
-      <Report />
-    </AuthGuard>
-  ) : null;
 }

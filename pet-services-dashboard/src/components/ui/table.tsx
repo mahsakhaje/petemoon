@@ -38,7 +38,7 @@ export function TH({ className, ...props }: ThHTMLAttributes<HTMLTableCellElemen
   return (
     <th
       className={cn(
-        'px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]',
+        'px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]',
         className
       )}
       {...props}

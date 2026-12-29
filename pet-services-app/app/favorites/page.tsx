@@ -2,19 +2,19 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { boardings, clinics, educationalPosts, parks, petShops } from '@/data/mockData';
+import { educationalPosts, parks } from '@/data/mockData';
+import { Provider, routes } from '@/lib/api';
+import { useApi } from '@/lib/hooks';
+import ProviderImage from '@/components/ProviderImage';
 import { FavoriteType, toggleFavorite, useFavorites } from '@/lib/favorites';
 
-type Item = { type: FavoriteType; id: number; title: string; subtitle: string; image: string };
+type Item = { type: FavoriteType; id: number | string; title: string; subtitle: string; image: string };
 
 const places = (type: FavoriteType, list: { id: number; name: string; address: string; image: string }[]): Item[] =>
   list.map((x) => ({ type, id: x.id, title: x.name, subtitle: x.address, image: x.image }));
 
 const catalog: Item[] = [
-  ...places('clinic', clinics),
-  ...places('petshop', petShops),
   ...places('park', parks),
-  ...places('boarding', boardings),
   ...educationalPosts.map((p) => ({
     type: 'education' as const,
     id: p.id,
@@ -36,7 +36,11 @@ export default function FavoritesPage() {
   const favorites = useFavorites();
   const [active, setActive] = useState<string | null>(null);
 
-  const saved = catalog.filter((item) => favorites.includes(`${item.type}:${item.id}`));
+  const { data } = useApi<{ data: Provider[] }>('/providers?limit=100');
+  const providers: Item[] = (data?.data ?? [])
+    .filter((p) => routes[p.type])
+    .map((p) => ({ type: routes[p.type], id: p.id, title: p.name, subtitle: p.address ?? '', image: p.imageUrl ?? '' }));
+  const saved = [...providers, ...catalog].filter((item) => favorites.includes(`${item.type}:${item.id}`));
   const section = sections.find((s) => s.label === active);
   const visible = section ? saved.filter((item) => section.types.includes(item.type)) : saved;
 
@@ -88,7 +92,7 @@ export default function FavoritesPage() {
           {visible.map((item) => (
             <li key={`${item.type}:${item.id}`} className="bg-white rounded-xl shadow-sm flex overflow-hidden">
               <Link href={`/${item.type}/${item.id}`} className="flex flex-1 min-w-0">
-                <img src={item.image} alt="" className="w-24 h-24 object-cover flex-shrink-0" />
+                <ProviderImage url={item.image || null} name="" className="w-24 h-24 flex-shrink-0" />
                 <div className="p-3 min-w-0">
                   <h2 className="font-bold text-gray-800 line-clamp-1">{item.title}</h2>
                   <p className="text-sm text-gray-600 line-clamp-2">{item.subtitle}</p>

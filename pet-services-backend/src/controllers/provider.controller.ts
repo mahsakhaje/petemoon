@@ -7,10 +7,14 @@ const updateProfileSchema = z.object({
   name: z.string().min(2).optional(),
   description: z.string().optional(),
   address: z.string().optional(),
+  contactPhone: z.string().max(20).optional(),
+  hours: z.string().max(100).optional(),
+  imageUrl: z.string().url().max(500).optional(),
+  features: z.array(z.string().max(60)).max(30).optional(),
 });
 
 const listSchema = z.object({
-  type: z.enum(['CLINIC', 'SHOP', 'TRAINER']).optional(),
+  type: z.enum(['CLINIC', 'SHOP', 'TRAINER', 'BOARDING']).optional(),
   q: z.string().trim().max(100).optional(),
   service: z.string().trim().max(100).optional(),
   page: z.coerce.number().int().positive().default(1),
@@ -23,6 +27,10 @@ const publicFields = {
   type: true,
   description: true,
   address: true,
+  contactPhone: true,
+  hours: true,
+  imageUrl: true,
+  features: true,
 };
 
 export const providerController = {
@@ -46,7 +54,7 @@ export const providerController = {
     const [providers, total] = await Promise.all([
       prisma.provider.findMany({
         where,
-        select: publicFields,
+        select: { ...publicFields, services: { where: { isActive: true } } },
         orderBy: { createdAt: 'desc' },
         skip: (page - 1) * limit,
         take: limit,

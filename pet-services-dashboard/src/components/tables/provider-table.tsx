@@ -12,6 +12,8 @@ interface ProviderTableProps {
   loading?: boolean;
 }
 
+const typeLabels: Record<string, string> = { CLINIC: 'کلینیک', SHOP: 'پت‌شاپ', TRAINER: 'مربی', BOARDING: 'پانسیون' };
+
 export function ProviderTable({ providers, onApprove, onToggle, loading }: ProviderTableProps) {
   if (loading) {
     return (
@@ -47,7 +49,7 @@ export function ProviderTable({ providers, onApprove, onToggle, loading }: Provi
         {providers.map((p) => (
           <TR key={p.id}>
             <TD className="font-medium">{p.name}</TD>
-            <TD>{p.type}</TD>
+            <TD>{typeLabels[p.type] ?? p.type}</TD>
             <TD className="tabular-nums">{p.phone}</TD>
             <TD>
               <Badge variant={p.isApproved ? 'success' : 'warning'}>

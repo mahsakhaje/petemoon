@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import CategoryCard from '@/components/CategoryCard';
-import { parks, clinics, petShops, boardings } from '@/data/mockData';
+import HomeProviders from '@/components/HomeProviders';
+import { parks } from '@/data/mockData';
 
 export default function Home() {
   return (
@@ -51,50 +52,9 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Clinics Section */}
-      <section className="px-6 mb-8">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-gray-800">کلینیک‌های دامپزشکی</h2>
-          <Link href="/clinic" className="text-orange-500 text-sm font-medium hover:text-orange-600">
-            مشاهده همه
-          </Link>
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          {clinics.slice(0, 2).map((clinic) => (
-            <CategoryCard key={clinic.id} {...clinic} />
-          ))}
-        </div>
-      </section>
-
-      {/* Pet Shops Section */}
-      <section className="px-6 mb-8">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-gray-800">پت‌شاپ‌ها</h2>
-          <Link href="/petshop" className="text-orange-500 text-sm font-medium hover:text-orange-600">
-            مشاهده همه
-          </Link>
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          {petShops.slice(0, 2).map((shop) => (
-            <CategoryCard key={shop.id} {...shop} />
-          ))}
-        </div>
-      </section>
-
-      {/* Boarding Section */}
-      <section className="px-6 mb-8">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-gray-800">پانسیون‌ها</h2>
-          <Link href="/boarding" className="text-orange-500 text-sm font-medium hover:text-orange-600">
-            مشاهده همه
-          </Link>
-        </div>
-        <div className="grid grid-cols-2 gap-4">
-          {boardings.slice(0, 2).map((boarding) => (
-            <CategoryCard key={boarding.id} {...boarding} />
-          ))}
-        </div>
-      </section>
+      <HomeProviders type="CLINIC" title="کلینیک‌های دامپزشکی" />
+      <HomeProviders type="SHOP" title="پت‌شاپ‌ها" />
+      <HomeProviders type="BOARDING" title="پانسیون‌ها" />
     </div>
   );
 }

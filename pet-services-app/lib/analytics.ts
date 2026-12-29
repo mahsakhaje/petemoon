@@ -1,5 +1,5 @@
-// Anonymous usage tracking. Does nothing until NEXT_PUBLIC_API_URL is set.
-const API = process.env.NEXT_PUBLIC_API_URL;
+// Anonymous usage tracking.
+import { API_URL } from './api';
 
 export type EventName =
   | 'page_view'
@@ -22,8 +22,8 @@ function sessionId(): string {
 }
 
 export function track(name: EventName, target?: string) {
-  if (!API || typeof window === 'undefined') return;
-  fetch(`${API}/events`, {
+  if (typeof window === 'undefined') return;
+  fetch(`${API_URL}/events`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name, target, path: window.location.pathname, sessionId: sessionId() }),

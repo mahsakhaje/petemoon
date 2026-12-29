@@ -29,7 +29,7 @@ export default function LoginPage() {
           return;
         }
         setAuth(data.token, data.user);
-        router.replace('/analytics');
+        router.replace('/dashboard');
       }
     } catch {
       setError(sent ? 'کد نادرست یا منقضی است.' : 'ارسال کد انجام نشد.');

@@ -2,7 +2,7 @@
 
 import { FavoriteType, toggleFavorite, useFavorites } from '@/lib/favorites';
 
-export default function FavoriteButton({ type, id }: { type: FavoriteType; id: number }) {
+export default function FavoriteButton({ type, id }: { type: FavoriteType; id: number | string }) {
   const saved = useFavorites().includes(`${type}:${id}`);
 
   return (

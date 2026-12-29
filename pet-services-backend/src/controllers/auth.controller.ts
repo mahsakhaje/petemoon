@@ -12,7 +12,7 @@ const verifySchema = z.object({
   phone: z.string(),
   code: z.string().length(6),
   role: z.enum(['user', 'provider']).default('user'),
-  providerType: z.enum(['CLINIC', 'SHOP', 'TRAINER']).optional(),
+  providerType: z.enum(['CLINIC', 'SHOP', 'TRAINER', 'BOARDING']).optional(),
   name: z.string().min(2).optional(),
 });
 
