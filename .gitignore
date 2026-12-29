@@ -1,0 +1,25 @@
+"# petemoon" 
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Next.js / Build outputs
+.next/
+**/dist/
+**/build/
+out/
+coverage/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Logs & OS files
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+Thumbs.db
+.DS_Store
