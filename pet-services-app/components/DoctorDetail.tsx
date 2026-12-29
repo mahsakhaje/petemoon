@@ -9,7 +9,7 @@ import Reviews from './Reviews';
 import Status from './Status';
 
 export default function DoctorDetail({ id }: { id: string }) {
-  const { data: doctor, error } = useApi<Doctor>(`/doctors/${encodeURIComponent(id)}`);
+  const { data: doctor, error, reload } = useApi<Doctor>(`/doctors/${encodeURIComponent(id)}`);
 
   if (!doctor) return <Status error={error} />;
 
@@ -25,7 +25,7 @@ export default function DoctorDetail({ id }: { id: string }) {
         <Link href={`/online-visit/chat/${doctor.id}`} className="block text-center bg-orange-500 text-white rounded-xl py-3 font-medium">
           شروع گفت‌وگو
         </Link>
-        <Reviews targetType="DOCTOR" targetId={doctor.id} />
+        <Reviews targetType="DOCTOR" targetId={doctor.id} onChange={reload} />
       </div>
     </div>
   );

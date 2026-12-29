@@ -11,7 +11,7 @@ import Reviews from './Reviews';
 import Status from './Status';
 
 export default function ParkDetail({ id }: { id: string }) {
-  const { data: park, error } = useApi<Park>(`/parks/${encodeURIComponent(id)}`);
+  const { data: park, error, reload } = useApi<Park>(`/parks/${encodeURIComponent(id)}`);
 
   if (!park) return <Status error={error} />;
 
@@ -40,7 +40,7 @@ export default function ParkDetail({ id }: { id: string }) {
           <p>{park.hours}</p>
         </div>
         <ContactActions name={park.name} phone={park.contactPhone ?? ''} address={park.address ?? ''} target={`park:${park.id}`} />
-        <Reviews targetType="PARK" targetId={park.id} />
+        <Reviews targetType="PARK" targetId={park.id} onChange={reload} />
       </div>
     </div>
   );

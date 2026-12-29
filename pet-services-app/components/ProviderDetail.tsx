@@ -13,7 +13,7 @@ import Rating from './Rating';
 import Reviews from './Reviews';
 
 export default function ProviderDetail({ id, type }: { id: string; type: ProviderType }) {
-  const { data: provider, error } = useApi<Provider>(`/providers/${encodeURIComponent(id)}`);
+  const { data: provider, error, reload } = useApi<Provider>(`/providers/${encodeURIComponent(id)}`);
   const route = routes[type];
 
   if (error instanceof ApiError && error.status === 404) {
@@ -68,7 +68,7 @@ export default function ProviderDetail({ id, type }: { id: string; type: Provide
 
         {type === 'SHOP' ? <OrderForm provider={provider} /> : <BookingForm provider={provider} />}
 
-        <Reviews targetType="PROVIDER" targetId={provider.id} />
+        <Reviews targetType="PROVIDER" targetId={provider.id} onChange={reload} />
       </div>
     </div>
   );

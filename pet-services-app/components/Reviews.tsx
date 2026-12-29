@@ -20,7 +20,13 @@ interface Mine {
   review: { id: string; rating: number; comment: string | null; isHidden: boolean } | null;
 }
 
-export default function Reviews({ targetType, targetId }: { targetType: Target; targetId: string }) {
+interface Props {
+  targetType: Target;
+  targetId: string;
+  onChange: () => void;
+}
+
+export default function Reviews({ targetType, targetId, onChange }: Props) {
   const query = `targetType=${targetType}&targetId=${targetId}`;
   const token = useToken();
   const pathname = usePathname();
@@ -45,6 +51,7 @@ export default function Reviews({ targetType, targetId }: { targetType: Target; 
       setMessage(done);
       list.reload();
       mine.reload();
+      onChange(); // the page header shows the average too
     } catch {
       setMessage('انجام نشد. دوباره تلاش کنید.');
     } finally {
