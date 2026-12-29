@@ -3,6 +3,7 @@
 import { Order } from '@/lib/types';
 import { Table, THead, TBody, TR, TH, TD } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import { formatCurrency } from '@/lib/utils';
 
 interface OrderTableProps {
   orders: Order[];
@@ -10,17 +11,19 @@ interface OrderTableProps {
 }
 
 const statusVariant: Record<string, 'default' | 'warning' | 'success' | 'danger' | 'info'> = {
-  pending: 'warning',
-  paid: 'success',
-  refunded: 'info',
-  failed: 'danger',
+  PENDING: 'warning',
+  PAID: 'success',
+  SHIPPED: 'info',
+  DELIVERED: 'success',
+  CANCELLED: 'danger',
 };
 
 const statusLabel: Record<string, string> = {
-  pending: 'در انتظار',
-  paid: 'پرداخت شده',
-  refunded: 'بازگشت داده شده',
-  failed: 'ناموفق',
+  PENDING: 'در انتظار',
+  PAID: 'پرداخت شده',
+  SHIPPED: 'ارسال شده',
+  DELIVERED: 'تحویل شده',
+  CANCELLED: 'لغو شده',
 };
 
 export function OrderTable({ orders, loading }: OrderTableProps) {
@@ -57,7 +60,7 @@ export function OrderTable({ orders, loading }: OrderTableProps) {
           <TR key={o.id}>
             <TD>{o.user?.phone ?? o.userId}</TD>
             <TD className="tabular-nums">
-              {o.totalAmount.toLocaleString('fa-IR')}
+              {formatCurrency(o.totalAmount)}
             </TD>
             <TD>
               <Badge variant={statusVariant[o.status] ?? 'default'}>

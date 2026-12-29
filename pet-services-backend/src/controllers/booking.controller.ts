@@ -5,7 +5,10 @@ import { AuthRequest } from '../middleware/auth.middleware';
 
 const createBookingSchema = z.object({
   serviceId: z.string().uuid(),
-  scheduledAt: z.string().datetime(),
+  scheduledAt: z
+    .string()
+    .datetime({ offset: true })
+    .refine((value) => new Date(value).getTime() > Date.now(), 'Time must be in the future'),
   notes: z.string().optional(),
 });
 
@@ -14,11 +17,24 @@ export const bookingController = {
     const { serviceId, scheduledAt, notes } = createBookingSchema.parse(req.body);
 
     const service = await prisma.service.findFirst({
-      where: { id: serviceId, isActive: true },
+      where: { id: serviceId, isActive: true, provider: { isApproved: true, isActive: true } },
     });
 
     if (!service) {
       res.status(404).json({ message: 'Service not found' });
+      return;
+    }
+
+    const taken = await prisma.booking.findFirst({
+      where: {
+        serviceId,
+        scheduledAt: new Date(scheduledAt),
+        status: { in: ['PENDING', 'CONFIRMED'] },
+      },
+    });
+
+    if (taken) {
+      res.status(409).json({ message: 'This time is already booked' });
       return;
     }
 

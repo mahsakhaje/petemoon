@@ -9,7 +9,68 @@ const updateProfileSchema = z.object({
   address: z.string().optional(),
 });
 
+const listSchema = z.object({
+  type: z.enum(['CLINIC', 'SHOP', 'TRAINER']).optional(),
+  q: z.string().trim().max(100).optional(),
+  service: z.string().trim().max(100).optional(),
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().positive().max(100).default(20),
+});
+
+const publicFields = {
+  id: true,
+  name: true,
+  type: true,
+  description: true,
+  address: true,
+};
+
 export const providerController = {
+  async list(req: AuthRequest, res: Response): Promise<void> {
+    const { type, q, service, page, limit } = listSchema.parse(req.query);
+
+    const where = {
+      isApproved: true,
+      isActive: true,
+      ...(type ? { type } : {}),
+      ...(q ? { name: { contains: q, mode: 'insensitive' as const } } : {}),
+      ...(service
+        ? {
+            services: {
+              some: { isActive: true, name: { contains: service, mode: 'insensitive' as const } },
+            },
+          }
+        : {}),
+    };
+
+    const [providers, total] = await Promise.all([
+      prisma.provider.findMany({
+        where,
+        select: publicFields,
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      prisma.provider.count({ where }),
+    ]);
+
+    res.json({ data: providers, total, page, limit });
+  },
+
+  async getPublic(req: AuthRequest, res: Response): Promise<void> {
+    const provider = await prisma.provider.findFirst({
+      where: { id: req.params.id, isApproved: true, isActive: true },
+      select: { ...publicFields, services: { where: { isActive: true } } },
+    });
+
+    if (!provider) {
+      res.status(404).json({ message: 'Provider not found' });
+      return;
+    }
+
+    res.json(provider);
+  },
+
   async getProfile(req: AuthRequest, res: Response): Promise<void> {
     const provider = await prisma.provider.findUnique({
       where: { id: req.user!.id },

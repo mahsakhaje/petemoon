@@ -36,6 +36,22 @@ export const serviceController = {
     res.json({ data: services, total, page: Number(page), limit: Number(limit) });
   },
 
+  async getOne(req: AuthRequest, res: Response): Promise<void> {
+    const service = await prisma.service.findFirst({
+      where: { id: req.params.id, isActive: true, provider: { isApproved: true, isActive: true } },
+      include: {
+        provider: { select: { id: true, name: true, type: true, address: true } },
+      },
+    });
+
+    if (!service) {
+      res.status(404).json({ message: 'Service not found' });
+      return;
+    }
+
+    res.json(service);
+  },
+
   async create(req: AuthRequest, res: Response): Promise<void> {
     const data = serviceSchema.parse(req.body);
     const service = await prisma.service.create({

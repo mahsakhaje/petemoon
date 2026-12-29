@@ -38,7 +38,7 @@ export interface Booking {
   serviceId: string;
   providerId: string;
   scheduledAt: string;
-  status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
+  status: 'PENDING' | 'CONFIRMED' | 'COMPLETED' | 'CANCELLED';
   notes?: string;
   createdAt: string;
   user?: User;
@@ -51,7 +51,7 @@ export interface Order {
   userId: string;
   bookingId?: string;
   totalAmount: number;
-  status: 'pending' | 'paid' | 'refunded' | 'failed';
+  status: 'PENDING' | 'PAID' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED';
   createdAt: string;
   user?: User;
   booking?: Booking;

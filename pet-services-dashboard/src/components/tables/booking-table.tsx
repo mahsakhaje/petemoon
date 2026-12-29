@@ -10,17 +10,17 @@ interface BookingTableProps {
 }
 
 const statusVariant: Record<string, 'default' | 'warning' | 'success' | 'danger' | 'info'> = {
-  pending: 'warning',
-  confirmed: 'info',
-  completed: 'success',
-  cancelled: 'danger',
+  PENDING: 'warning',
+  CONFIRMED: 'info',
+  COMPLETED: 'success',
+  CANCELLED: 'danger',
 };
 
 const statusLabel: Record<string, string> = {
-  pending: 'در انتظار',
-  confirmed: 'تأیید شده',
-  completed: 'تکمیل شده',
-  cancelled: 'لغو شده',
+  PENDING: 'در انتظار',
+  CONFIRMED: 'تأیید شده',
+  COMPLETED: 'تکمیل شده',
+  CANCELLED: 'لغو شده',
 };
 
 export function BookingTable({ bookings, loading }: BookingTableProps) {

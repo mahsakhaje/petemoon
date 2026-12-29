@@ -20,9 +20,14 @@ export const orderController = {
   async create(req: AuthRequest, res: Response): Promise<void> {
     const { providerId, items, notes } = createOrderSchema.parse(req.body);
 
-    const serviceIds = items.map((i) => i.serviceId);
+    const serviceIds = [...new Set(items.map((i) => i.serviceId))];
     const services = await prisma.service.findMany({
-      where: { id: { in: serviceIds }, providerId, isActive: true },
+      where: {
+        id: { in: serviceIds },
+        providerId,
+        isActive: true,
+        provider: { isApproved: true, isActive: true },
+      },
     });
 
     if (services.length !== serviceIds.length) {
@@ -104,5 +109,21 @@ export const orderController = {
     }
 
     res.json(order);
+  },
+
+  async cancel(req: AuthRequest, res: Response): Promise<void> {
+    const { id } = req.params;
+
+    const { count } = await prisma.order.updateMany({
+      where: { id, userId: req.user!.id, status: 'PENDING' },
+      data: { status: 'CANCELLED' },
+    });
+
+    if (count === 0) {
+      res.status(404).json({ message: 'Order not found or cannot be cancelled' });
+      return;
+    }
+
+    res.json(await prisma.order.findUnique({ where: { id } }));
   },
 };

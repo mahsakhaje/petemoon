@@ -1,14 +1,18 @@
 import { Router } from 'express';
+import { asyncHandler } from '../lib/async-handler';
 import { providerController } from '../controllers/provider.controller';
 import { authenticate, requireRole } from '../middleware/auth.middleware';
 
 const router = Router();
 
-router.use(authenticate, requireRole('provider'));
+const own = [authenticate, requireRole('provider')];
 
-router.get('/me', providerController.getProfile);
-router.patch('/me', providerController.updateProfile);
-router.get('/me/bookings', providerController.getBookings);
-router.get('/me/orders', providerController.getOrders);
+router.get('/', asyncHandler(providerController.list));
+router.get('/me', own, asyncHandler(providerController.getProfile));
+router.patch('/me', own, asyncHandler(providerController.updateProfile));
+router.get('/me/bookings', own, asyncHandler(providerController.getBookings));
+router.get('/me/orders', own, asyncHandler(providerController.getOrders));
+// Must stay after the /me routes so that "me" is not read as an id.
+router.get('/:id', asyncHandler(providerController.getPublic));
 
 export default router;
