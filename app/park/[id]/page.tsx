@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import FavoriteButton from '@/components/FavoriteButton';
 import { parks } from '@/data/mockData';
 import { notFound } from 'next/navigation';
 
@@ -31,6 +32,7 @@ export default async function ParkDetailPage({
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
         </Link>
+        <FavoriteButton type="park" id={park.id} />
       </div>
 
       {/* Content */}

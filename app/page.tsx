@@ -25,6 +25,17 @@ export default function Home() {
         </div>
       </div>
 
+      {/* Online Visit */}
+      <section className="px-6 mb-8">
+        <Link href="/online-visit" className="block bg-orange-500 text-white rounded-xl p-5 hover:bg-orange-600">
+          <h2 className="text-lg font-bold mb-1">ویزیت آنلاین</h2>
+          <p className="text-sm text-orange-50">پزشک را انتخاب کنید و گفت‌وگو را شروع کنید</p>
+          <span className="inline-block mt-3 bg-white text-orange-600 rounded-lg px-4 py-2 text-sm font-medium">
+            شروع گفت‌وگو
+          </span>
+        </Link>
+      </section>
+
       {/* Parks Section */}
       <section className="px-6 mb-8">
         <div className="flex items-center justify-between mb-4">

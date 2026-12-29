@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import ContactActions from '@/components/ContactActions';
+import FavoriteButton from '@/components/FavoriteButton';
 import { clinics } from '@/data/mockData';
 import { notFound } from 'next/navigation';
 
@@ -23,8 +25,9 @@ export default async function ClinicDetailPage({
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
         </Link>
+        <FavoriteButton type="clinic" id={clinic.id} />
         {clinic.emergency && (
-          <div className="absolute top-4 left-4 bg-red-500 text-white px-4 py-2 rounded-full font-medium shadow-lg">
+          <div className="absolute bottom-4 left-4 bg-red-500 text-white px-4 py-2 rounded-full font-medium shadow-lg">
             اورژانس 24 ساعته
           </div>
         )}
@@ -108,14 +111,10 @@ export default async function ClinicDetailPage({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 mb-4">
-          <button className="bg-orange-500 text-white rounded-xl py-3 font-medium hover:bg-orange-600 transition-colors">
-            رزرو نوبت
-          </button>
-          <button className="bg-navy-700 text-white rounded-xl py-3 font-medium hover:bg-navy-800 transition-colors">
-            تماس
-          </button>
-        </div>
+        <ContactActions name={clinic.name} phone={clinic.phone} address={clinic.address} />
+        <button className="w-full bg-orange-500 text-white rounded-xl py-3 font-medium hover:bg-orange-600 transition-colors mb-4">
+          رزرو نوبت
+        </button>
       </div>
     </div>
   );

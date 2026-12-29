@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import FavoriteButton from '@/components/FavoriteButton';
 import { educationalPosts } from '@/data/mockData';
 import { notFound } from 'next/navigation';
 
@@ -31,6 +32,7 @@ export default async function ArticleDetailPage({
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
         </Link>
+        <FavoriteButton type="education" id={article.id} />
         <div className="absolute bottom-4 left-4 bg-orange-500 text-white px-3 py-1 rounded-full text-sm font-medium">
           {article.category}
         </div>
