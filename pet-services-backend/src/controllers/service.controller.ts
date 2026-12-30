@@ -2,7 +2,7 @@ import { Response } from 'express';
 import { prisma } from '../lib/prisma';
 import { config } from '../lib/config';
 import { AuthRequest } from '../middleware/auth.middleware';
-import { serviceSchema } from './manage.controller';
+import { badDiscount, discountError, serviceSchema } from './manage.controller';
 
 export const serviceController = {
   async list(req: AuthRequest, res: Response): Promise<void> {
@@ -49,6 +49,10 @@ export const serviceController = {
 
   async create(req: AuthRequest, res: Response): Promise<void> {
     const data = serviceSchema.parse(req.body);
+    if (badDiscount(data.price, data.discountPrice)) {
+      res.status(400).json(discountError);
+      return;
+    }
     const service = await prisma.service.create({
       data: { ...(data as { name: string; price: number }), providerId: req.user!.id },
     });
@@ -65,6 +69,11 @@ export const serviceController = {
 
     if (!existing) {
       res.status(404).json({ message: 'Service not found' });
+      return;
+    }
+
+    if (badDiscount(data.price ?? existing.price, data.discountPrice === undefined ? existing.discountPrice : data.discountPrice)) {
+      res.status(400).json(discountError);
       return;
     }
 

@@ -13,12 +13,18 @@ function subscribe(onChange: () => void) {
 }
 
 /** undefined while rendering on the server, null when signed out. */
+/** false on the server and on the first render, for text that depends on the current time. */
+export function useMounted(): boolean {
+  return useSyncExternalStore(() => () => {}, () => true, () => false);
+}
+
 export function useToken(): string | null | undefined {
   return useSyncExternalStore<string | null | undefined>(subscribe, readToken, () => undefined);
 }
 
-export function useApi<T>(path: string | null) {
-  const [data, setData] = useState<T>();
+/** `initial` is what the server already fetched; the browser still asks again for fresh data. */
+export function useApi<T>(path: string | null, initial?: T) {
+  const [data, setData] = useState<T | undefined>(initial);
   const [error, setError] = useState<Error>();
   const [version, setVersion] = useState(0);
 

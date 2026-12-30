@@ -6,8 +6,8 @@ import { useApi } from '@/lib/hooks';
 import { readMinutes } from '@/lib/format';
 import { BackButton, fa, Heartbutton, Loading, Photo, primary } from './ui';
 
-export default function ArticleDetail({ id }: { id: string }) {
-  const { data: article, error } = useApi<Article>(`/articles/${encodeURIComponent(id)}`);
+export default function ArticleDetail({ id, initial }: { id: string; initial?: Article }) {
+  const { data: article, error } = useApi<Article>(`/articles/${encodeURIComponent(id)}`, initial);
 
   if (!article) return <Loading error={error} />;
 

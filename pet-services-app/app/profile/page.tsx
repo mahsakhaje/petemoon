@@ -30,7 +30,7 @@ export default function ProfilePage() {
   const [failed, setFailed] = useState(false);
 
   const data = token ? me.data : undefined;
-  const name = data && data.user.name !== data.user.phone ? data.user.name : 'کاربر پت‌اپ';
+  const name = data && data.user.name !== data.user.phone ? data.user.name : 'کاربر پت‌مون';
   const next = data?.reminders[0];
   const latest = reviews.data?.data[0];
 

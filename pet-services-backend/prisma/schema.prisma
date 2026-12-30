@@ -108,6 +108,9 @@ model Service {
   name        String
   description String?
   price       Decimal  @db.Decimal(12, 0)
+  // Lower price while a discount runs; discountUntil is its last day (YYYY-MM-DD, Tehran), empty means no end.
+  discountPrice Decimal? @db.Decimal(12, 0)
+  discountUntil String?
   duration    Int?
   sessions    Int?
   isActive    Boolean  @default(true)

@@ -31,10 +31,10 @@ docker compose logs -f api
 ```
 
 ## ۳. وب‌اپ و داشبورد
-`NEXT_PUBLIC_API_URL` هنگام **build** خوانده می‌شود.
+`NEXT_PUBLIC_API_URL` و `NEXT_PUBLIC_SITE_URL` هنگام **build** خوانده می‌شوند. `NEXT_PUBLIC_SITE_URL` آدرس عمومی سایت است و در sitemap و لینک‌های اشتراک استفاده می‌شود. اگر وب‌اپ و API روی یک سرورند، `API_URL_INTERNAL=http://127.0.0.1:3001/api` را هم هنگام اجرا بدهید.
 ```bash
-cd pet-services-app && npm ci && NEXT_PUBLIC_API_URL=https://api.example.ir/api npm run build
-npm start -- -p 3000
+cd pet-services-app && npm ci && NEXT_PUBLIC_API_URL=https://api.example.ir/api NEXT_PUBLIC_SITE_URL=https://app.example.ir npm run build
+API_URL_INTERNAL=http://127.0.0.1:3001/api npm start -- -p 3000
 cd ../pet-services-dashboard && npm ci && NEXT_PUBLIC_API_URL=https://api.example.ir/api npm run build
 cp -r .next/static .next/standalone/.next/ && PORT=3002 node .next/standalone/server.js
 ```
@@ -59,6 +59,9 @@ docker compose exec db psql -U petuser -d pet_services -c "update \"User\" set \
 ```bash
 docker compose exec -T db pg_dump -U petuser pet_services | gzip > backup-$(date +%F).sql.gz
 ```
+
+## گوگل
+بعد از استقرار، سایت را در Google Search Console ثبت و `https://app.example.ir/sitemap.xml` را معرفی کنید.
 
 ## پیش از عرضه
 - [ ] متن صفحه‌های `/privacy` و `/terms` کامل و بررسی شود (بخش‌های داخل [ ])

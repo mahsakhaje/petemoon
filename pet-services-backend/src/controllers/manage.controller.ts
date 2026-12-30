@@ -33,10 +33,17 @@ export const serviceSchema = z.object({
   name: z.string().trim().min(2).max(100),
   description: text(500),
   price: z.number().positive(),
+  discountPrice: z.number().positive().nullish(),
+  discountUntil: z.union([z.literal(''), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]).nullish().transform((v) => (v === '' ? null : v)),
   duration: int(1, 100000),
   sessions: int(1, 1000),
   isActive: z.boolean().optional(),
 });
+
+/** A discount must be below the price it reduces. */
+export const badDiscount = (price: unknown, discountPrice: unknown) =>
+  discountPrice !== null && discountPrice !== undefined && Number(discountPrice) >= Number(price);
+export const discountError = { message: 'The discounted price must be lower than the price' };
 
 export const manageController = {
   async provider(req: AuthRequest, res: Response): Promise<void> {
@@ -53,12 +60,21 @@ export const manageController = {
   },
   async addService(req: AuthRequest, res: Response): Promise<void> {
     const data = serviceSchema.parse(req.body);
+    if (badDiscount(data.price, data.discountPrice)) {
+      res.status(400).json(discountError);
+      return;
+    }
     res.status(201).json(
       await prisma.service.create({ data: { ...(data as { name: string; price: number }), providerId: req.params.id } })
     );
   },
   async updateService(req: AuthRequest, res: Response): Promise<void> {
     const data = serviceSchema.partial().parse(req.body);
+    const current = await prisma.service.findUnique({ where: { id: req.params.id } });
+    if (current && badDiscount(data.price ?? current.price, data.discountPrice === undefined ? current.discountPrice : data.discountPrice)) {
+      res.status(400).json(discountError);
+      return;
+    }
     res.json(await prisma.service.update({ where: { id: req.params.id }, data }));
   },
 

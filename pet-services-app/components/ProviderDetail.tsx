@@ -5,16 +5,19 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Award, Bed, BriefcaseMedical, Check, ChevronLeft, GraduationCap, Minus, Plus, Users, Utensils, Video } from 'lucide-react';
 import { api, ApiError, Provider, ProviderType, routes, toman } from '@/lib/api';
-import { useApi, useToken } from '@/lib/hooks';
+import { useApi, useMounted, useToken } from '@/lib/hooks';
 import { distanceText, useArea } from '@/lib/location';
 import { openBadge } from '@/lib/format';
+import { lowestPrice, priceOf } from '@/lib/price';
+import Price from './Price';
 import Actions from './Actions';
 import BookingSheet from './BookingSheet';
 import Reviews from './Reviews';
 import { BackButton, card, fa, Heartbutton, Loading, LoginButton, Photo, primary, RatingLine, StickyAction } from './ui';
 
-export default function ProviderDetail({ id, type }: { id: string; type: ProviderType }) {
-  const { data: provider, error, reload } = useApi<Provider>(`/providers/${encodeURIComponent(id)}`);
+export default function ProviderDetail({ id, type, initial }: { id: string; type: ProviderType; initial?: Provider }) {
+  const { data: provider, error, reload } = useApi<Provider>(`/providers/${encodeURIComponent(id)}`, initial);
+  const mounted = useMounted();
   const area = useArea();
   const [booking, setBooking] = useState<{ serviceId?: string } | null>(null);
 
@@ -23,9 +26,9 @@ export default function ProviderDetail({ id, type }: { id: string; type: Provide
   if (provider.type !== type) return <p className="px-6 py-16 text-center">این مورد پیدا نشد.</p>;
 
   const route = routes[type];
-  const badge = openBadge(provider);
+  const badge = mounted ? openBadge(provider) : null;
   const distance = distanceText(area, provider);
-  const cheapest = provider.services.length ? Math.min(...provider.services.map((s) => Number(s.price))) : null;
+  const cheapest = lowestPrice(provider.services);
   const reviews = <Reviews targetType="PROVIDER" targetId={provider.id} onChange={reload} />;
   const info = (provider.address || provider.hours) && (
     <div className={`${card} p-4 text-sm text-ink-soft space-y-1`}>
@@ -83,7 +86,7 @@ export default function ProviderDetail({ id, type }: { id: string; type: Provide
                 {provider.services.map((s) => (
                   <button key={s.id} type="button" onClick={() => setBooking({ serviceId: s.id })}
                     className="bg-white border border-gray-100 rounded-full px-4 py-2 text-sm">
-                    {s.name}
+                    {s.name} · <Price service={s} />
                   </button>
                 ))}
               </div>
@@ -133,7 +136,7 @@ export default function ProviderDetail({ id, type }: { id: string; type: Provide
                       <b className="block">{s.name}</b>
                       <span className="text-sm text-ink-soft">{s.description}</span>
                     </span>
-                    <b className="text-brand-600 text-lg shrink-0">{toman(s.price)}</b>
+                    <span className="shrink-0 text-left"><Price service={s} className="text-brand-600 text-lg" /></span>
                   </div>
                 ))}
               </div>
@@ -168,7 +171,7 @@ export default function ProviderDetail({ id, type }: { id: string; type: Provide
                     {s.sessions && <span className="bg-amber-50 text-amber-700 rounded-full px-3 py-1 text-xs font-bold shrink-0">{fa(s.sessions)} جلسه</span>}
                   </div>
                   <div className="flex justify-between items-center">
-                    <b className="text-brand-600">{toman(s.price)}</b>
+                    <Price service={s} />
                     <button type="button" onClick={() => setBooking({ serviceId: s.id })} className="bg-brand-50 text-brand-700 rounded-xl px-4 py-2 text-sm font-bold">ثبت‌نام</button>
                   </div>
                 </div>
@@ -211,7 +214,7 @@ function Order({ provider }: { provider: Provider }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const items = Object.entries(counts).filter(([, n]) => n > 0).map(([serviceId, quantity]) => ({ serviceId, quantity }));
-  const total = provider.services.reduce((sum, s) => sum + Number(s.price) * (counts[s.id] ?? 0), 0);
+  const total = provider.services.reduce((sum, s) => sum + priceOf(s).now * (counts[s.id] ?? 0), 0);
   const change = (id: string, by: number) => setCounts((c) => ({ ...c, [id]: Math.max(0, (c[id] ?? 0) + by) }));
 
   async function submit() {
@@ -235,7 +238,7 @@ function Order({ provider }: { provider: Provider }) {
         <div key={s.id} className={`${card} p-4 flex items-center justify-between gap-3`}>
           <span>
             <b className="block">{s.name}</b>
-            <span className="text-sm text-brand-600">{toman(s.price)}</span>
+            <Price service={s} className="text-sm text-brand-600" />
           </span>
           <span className="flex items-center gap-3">
             <button type="button" onClick={() => change(s.id, 1)} aria-label={`افزودن ${s.name}`} className="w-9 h-9 rounded-xl bg-brand-500 text-white flex items-center justify-center"><Plus size={18} /></button>

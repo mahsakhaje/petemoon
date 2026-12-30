@@ -7,8 +7,8 @@ import Actions from './Actions';
 import Reviews from './Reviews';
 import { BackButton, card, Heartbutton, Loading, Photo, RatingLine } from './ui';
 
-export default function ParkDetail({ id }: { id: string }) {
-  const { data: park, error, reload } = useApi<Park>(`/parks/${encodeURIComponent(id)}`);
+export default function ParkDetail({ id, initial }: { id: string; initial?: Park }) {
+  const { data: park, error, reload } = useApi<Park>(`/parks/${encodeURIComponent(id)}`, initial);
   const area = useArea();
 
   if (!park) return <Loading error={error} />;

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 export interface Field {
   key: string;
   label: string;
-  type?: 'textarea' | 'list' | 'checkbox' | 'select' | 'number';
+  type?: 'textarea' | 'list' | 'checkbox' | 'select' | 'number' | 'date';
   required?: boolean;
   options?: { value: string; label: string }[];
 }
@@ -94,11 +94,14 @@ export function ContentManager({ title, listPath, savePath, updatePath = savePat
               ) : f.type === 'textarea' || f.type === 'list' ? (
                 <textarea className={input} rows={f.type === 'list' ? 3 : 6} required={f.required} value={editing[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} />
               ) : (
-                <input className={input} type={f.type === 'number' ? 'number' : 'text'} step="any" required={f.required} value={editing[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} />
+                <input className={input} type={f.type === 'number' || f.type === 'date' ? f.type : 'text'} step="any" required={f.required} value={editing[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} />
+              )}
+              {f.type === 'date' && editing[f.key] && (
+                <span className="block text-neutral-500">{new Date(`${editing[f.key]}T12:00:00Z`).toLocaleDateString('fa-IR', { dateStyle: 'long' })}</span>
               )}
             </label>
           ))}
-          {save.isError && <p className="text-sm text-danger">ذخیره نشد. فیلدها را بررسی کنید (آدرس تصویر باید کامل باشد).</p>}
+          {save.isError && <p className="text-sm text-danger">ذخیره نشد. فیلدها را بررسی کنید (آدرس تصویر باید کامل و قیمت تخفیفی کمتر از قیمت اصلی باشد).</p>}
           <div className="flex gap-2">
             <Button type="submit" disabled={save.isPending}>ذخیره</Button>
             <Button type="button" variant="ghost" onClick={() => setEditing(null)}>انصراف</Button>
@@ -114,6 +117,8 @@ export function ContentManager({ title, listPath, savePath, updatePath = savePat
               <li key={row.id} className="flex items-center justify-between gap-3 py-3">
                 <span>
                   {row[titleKey]}
+                  {row.price !== undefined && <span className="mr-2 text-xs text-neutral-500">{Number(row.price).toLocaleString('fa-IR')} تومان</span>}
+                  {row.discountPrice && <span className="mr-2 text-xs text-success">با تخفیف {Number(row.discountPrice).toLocaleString('fa-IR')}{row.discountUntil && ` تا ${new Date(`${row.discountUntil}T12:00:00Z`).toLocaleDateString('fa-IR')}`}</span>}
                   {row.isPublished === false && <span className="mr-2 text-xs text-neutral-500">(پیش‌نویس)</span>}
                   {row.isActive === false && <span className="mr-2 text-xs text-neutral-500">(غیرفعال)</span>}
                   {typeof row.views === 'number' && <span className="mr-2 text-xs text-neutral-500">{row.views.toLocaleString('fa-IR')} بازدید</span>}

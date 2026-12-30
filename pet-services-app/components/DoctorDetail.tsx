@@ -6,8 +6,8 @@ import { useApi } from '@/lib/hooks';
 import Reviews from './Reviews';
 import { card, Loading, primary, RatingLine, StickyAction, TopBar } from './ui';
 
-export default function DoctorDetail({ id }: { id: string }) {
-  const { data: doctor, error, reload } = useApi<Doctor>(`/doctors/${encodeURIComponent(id)}`);
+export default function DoctorDetail({ id, initial }: { id: string; initial?: Doctor }) {
+  const { data: doctor, error, reload } = useApi<Doctor>(`/doctors/${encodeURIComponent(id)}`, initial);
 
   if (!doctor) return <Loading error={error} />;
 

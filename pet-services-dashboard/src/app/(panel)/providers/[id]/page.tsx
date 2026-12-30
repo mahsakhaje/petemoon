@@ -26,6 +26,8 @@ export default function Page() {
           { key: 'name', label: 'نام', required: true },
           { key: 'description', label: 'توضیح' },
           { key: 'price', label: 'قیمت (تومان)', type: 'number', required: true },
+          { key: 'discountPrice', label: 'قیمت با تخفیف (تومان؛ خالی یعنی بدون تخفیف)', type: 'number' },
+          { key: 'discountUntil', label: 'آخرین روز تخفیف (خالی یعنی تا وقتی خودتان بردارید)', type: 'date' },
           { key: 'sessions', label: 'تعداد جلسه (دوره‌ی مربی)', type: 'number' },
           { key: 'isActive', label: 'فعال', type: 'checkbox' },
         ]}

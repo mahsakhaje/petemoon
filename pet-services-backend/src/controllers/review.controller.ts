@@ -44,7 +44,7 @@ export const reviewController = {
         comment: r.comment,
         createdAt: r.updatedAt,
         // A new account uses the phone number as its name, which must stay private.
-        author: r.user.name && r.user.name !== r.user.phone ? r.user.name : 'کاربر پت‌اپ',
+        author: r.user.name && r.user.name !== r.user.phone ? r.user.name : 'کاربر پت‌مون',
       })),
     });
   },

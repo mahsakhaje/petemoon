@@ -55,6 +55,11 @@ export const contentController = {
       res.status(404).json({ message: 'Article not found' });
       return;
     }
+    // The web server reads articles to build pages; only a reader counts as a view.
+    if (req.query.count === '0') {
+      res.json(item);
+      return;
+    }
     await prisma.article.update({ where: { id: item.id }, data: { views: { increment: 1 } } });
     res.json({ ...item, views: item.views + 1 });
   },

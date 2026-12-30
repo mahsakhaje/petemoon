@@ -4,6 +4,8 @@ import { FormEvent, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { api, ApiError, Provider, toman } from '@/lib/api';
 import { useToken } from '@/lib/hooks';
+import { priceOf } from '@/lib/price';
+import Price from './Price';
 import { track } from '@/lib/analytics';
 import { field, LoginButton, primary, Sheet } from './ui';
 
@@ -57,7 +59,9 @@ export default function BookingSheet({ provider, initial, title, onClose }: { pr
           <select required aria-label="خدمت" value={serviceId} onChange={(e) => setServiceId(e.target.value)} className={field}>
             <option value="">انتخاب خدمت</option>
             {provider.services.map((s) => (
-              <option key={s.id} value={s.id}>{s.name} - {toman(s.price)}</option>
+              <option key={s.id} value={s.id}>
+                {s.name} - {toman(priceOf(s).now)}{priceOf(s).percent ? ` (${priceOf(s).percent.toLocaleString('fa-IR')}٪ تخفیف)` : ''}
+              </option>
             ))}
           </select>
           <label className="block text-sm">
@@ -71,7 +75,10 @@ export default function BookingSheet({ provider, initial, title, onClose }: { pr
             </label>
           )}
           {boarding && service && nights > 0 && (
-            <p className="text-sm font-bold">{nights.toLocaleString('fa-IR')} شب · {toman(Number(service.price) * nights)}</p>
+            <p className="text-sm font-bold">{nights.toLocaleString('fa-IR')} شب · {toman(priceOf(service).now * nights)}</p>
+          )}
+          {service && priceOf(service).was !== null && (
+            <p className="text-sm"><Price service={service} /></p>
           )}
           {!done && (
             <button disabled={busy} onClick={() => track('booking_click', `${provider.type === 'CLINIC' ? 'clinic' : provider.type === 'BOARDING' ? 'boarding' : 'trainer'}:${provider.id}`)} className={primary}>

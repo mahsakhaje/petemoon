@@ -53,7 +53,7 @@ export function navFor(type: string): NavItem[] {
 }
 
 // A new account uses its phone number as its name.
-export const ownerName = (user: { name: string; phone: string }) => (user.name === user.phone ? 'کاربر پت‌اپ' : user.name);
+export const ownerName = (user: { name: string; phone: string }) => (user.name === user.phone ? 'کاربر پت‌مون' : user.name);
 
 export const dateTime = (iso: string) =>
   new Date(iso).toLocaleString('fa-IR', { timeZone: 'Asia/Tehran', dateStyle: 'medium', timeStyle: 'short' });

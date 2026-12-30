@@ -1,4 +1,7 @@
+import type { Metadata } from 'next';
 import { TopBar } from '@/components/ui';
+
+export const metadata: Metadata = { title: 'قوانین استفاده', alternates: { canonical: '/terms' } };
 
 // DRAFT: the operator must complete the bracketed parts and have this checked before release.
 const sections: [string, string][] = [

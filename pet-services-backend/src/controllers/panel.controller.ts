@@ -123,7 +123,7 @@ export const panelController = {
     res.json({
       data: data.map(({ user, ...c }) => ({
         ...c,
-        user: { name: user.name && user.name !== user.phone ? user.name : 'کاربر پت‌اپ' },
+        user: { name: user.name && user.name !== user.phone ? user.name : 'کاربر پت‌مون' },
       })),
     });
   },

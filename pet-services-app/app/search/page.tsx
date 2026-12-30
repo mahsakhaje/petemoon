@@ -7,6 +7,8 @@ import { Park, Provider, routes } from '@/lib/api';
 import { useApi } from '@/lib/hooks';
 import { byDistance, distanceText, useArea } from '@/lib/location';
 import { BackButton, card, Empty, fa, Loading, Photo, RatingLine } from '@/components/ui';
+import { DiscountBadge } from '@/components/Price';
+import { bestDiscount } from '@/lib/price';
 
 const chips = [
   { key: '', label: 'همه', Icon: LayoutGrid },
@@ -30,6 +32,7 @@ interface Result {
   lat: number | null;
   lng: number | null;
   tags: string[];
+  discount: number;
 }
 
 const titles: Record<string, string> = { CLINIC: 'کلینیک‌ها', SHOP: 'پت‌شاپ‌ها', park: 'پارک‌ها', BOARDING: 'پانسیون‌ها', TRAINER: 'مربی‌ها' };
@@ -68,11 +71,12 @@ export default function SearchPage() {
     ...(providers.data?.data ?? []).map((p) => ({
       id: p.id, group: p.type, href: `/${routes[p.type]}/${p.id}`, name: p.name, image: p.imageUrl, rating: p.rating, lat: p.lat, lng: p.lng,
       tags: p.services.slice(0, 3).map((s) => s.name),
-      words: [p.name, p.address, p.specialty, p.is24h && '۲۴ ساعته', titles[p.type], ...p.services.map((s) => s.name), ...p.features].join(' '),
+      discount: bestDiscount(p.services),
+      words: [p.name, p.address, p.specialty, p.is24h && '۲۴ ساعته', bestDiscount(p.services) > 0 && 'تخفیف', titles[p.type], ...p.services.map((s) => s.name), ...p.features].join(' '),
     })),
     ...(parks.data?.data ?? []).map((p) => ({
       id: p.id, group: 'park', href: `/park/${p.id}`, name: p.name, image: p.imageUrl, rating: p.rating, lat: p.lat, lng: p.lng,
-      tags: p.features.slice(0, 3), words: [p.name, p.address, ...p.features].join(' '),
+      discount: 0, tags: p.features.slice(0, 3), words: [p.name, p.address, ...p.features].join(' '),
     })),
   ];
   // Persian and Arabic forms of the same letter or digit should match.
@@ -133,6 +137,7 @@ export default function SearchPage() {
                     <Photo url={r.image} className="w-20 h-20 rounded-2xl shrink-0" />
                     <span className="flex-1 min-w-0">
                       <b className="block truncate">{r.name}</b>
+                      <DiscountBadge percent={r.discount} />
                       <RatingLine rating={r.rating} distance={distanceText(area, r)} />
                       <span className="flex gap-1.5 mt-1 overflow-hidden">
                         {r.tags.map((t) => <span key={t} className="bg-brand-50 text-brand-700 rounded-lg px-2 py-0.5 text-xs whitespace-nowrap">{t}</span>)}

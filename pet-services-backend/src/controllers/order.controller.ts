@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import { config } from '../lib/config';
+import { priceNow } from '../lib/price';
 import { AuthRequest } from '../middleware/auth.middleware';
 
 const createOrderSchema = z.object({
@@ -43,7 +44,7 @@ export const orderController = {
     const serviceMap = new Map(services.map((s) => [s.id, s]));
     const totalAmount = items.reduce((sum, item) => {
       const svc = serviceMap.get(item.serviceId)!;
-      return sum + Number(svc.price) * item.quantity;
+      return sum + priceNow(svc) * item.quantity;
     }, 0);
 
     const order = await prisma.order.create({
@@ -56,7 +57,7 @@ export const orderController = {
           create: items.map((item) => ({
             serviceId: item.serviceId,
             quantity: item.quantity,
-            unitPrice: serviceMap.get(item.serviceId)!.price,
+            unitPrice: priceNow(serviceMap.get(item.serviceId)!),
           })),
         },
       },

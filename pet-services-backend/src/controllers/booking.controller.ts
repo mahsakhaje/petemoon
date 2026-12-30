@@ -4,6 +4,7 @@ import { prisma } from '../lib/prisma';
 import { AuthRequest } from '../middleware/auth.middleware';
 import { notify, when } from '../lib/notify';
 import { config } from '../lib/config';
+import { priceNow } from '../lib/price';
 import { isClosedDate, isOutsideHours, nightsOf, tehran } from '../lib/schedule';
 
 const createBookingSchema = z.object({
@@ -107,7 +108,7 @@ export const bookingController = {
         scheduledAt: start,
         notes,
         endsAt: end,
-        totalAmount: boarding ? Number(service.price) * nights : service.price,
+        totalAmount: priceNow(service) * (boarding ? nights : 1),
       },
       include: {
         service: true,

@@ -6,6 +6,8 @@ export interface Service {
   id: string;
   name: string;
   price: string; // Prisma sends Decimal values as strings
+  discountPrice: string | null;
+  discountUntil: string | null;
   duration: number | null;
   description: string | null;
   sessions: number | null;
