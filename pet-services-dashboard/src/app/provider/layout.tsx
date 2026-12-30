@@ -40,7 +40,7 @@ function Shell({ type, children }: { type: string; children: React.ReactNode }) 
         <main className="flex-1 overflow-x-auto p-4 md:p-6">
           {data && !data.isApproved && (
             <p role="status" className="mx-auto mb-4 max-w-3xl rounded-lg border border-warning p-3 text-sm">
-              حساب شما در انتظار تأیید است. پروفایل و خدمات را کامل کنید؛ پس از تأیید در اپ نمایش داده می‌شوید.
+              حساب شما در انتظار تأیید است. مجوز را در «پروفایل مرکز» بارگذاری و خدمات را کامل کنید؛ پس از تأیید در اپ نمایش داده می‌شوید.
             </p>
           )}
           {data && !data.isActive && (

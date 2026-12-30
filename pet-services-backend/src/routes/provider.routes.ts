@@ -1,8 +1,9 @@
-import { Router } from 'express';
+import express, { Router } from 'express';
 import { asyncHandler } from '../lib/async-handler';
 import { analyticsController } from '../controllers/analytics.controller';
 import { providerController } from '../controllers/provider.controller';
 import { clinicOnly, panelController } from '../controllers/panel.controller';
+import { documentController } from '../controllers/document.controller';
 import { authenticate, requireRole } from '../middleware/auth.middleware';
 
 const router = Router();
@@ -23,6 +24,10 @@ router.post('/me/doctors', own, clinicOnly, asyncHandler(panelController.addDoct
 router.patch('/me/doctors/:id', own, clinicOnly, asyncHandler(panelController.updateDoctor));
 router.get('/me/conversations', own, clinicOnly, asyncHandler(panelController.conversations));
 router.post('/me/conversations/:id/reply', own, clinicOnly, asyncHandler(panelController.reply));
+router.get('/me/documents', own, asyncHandler(documentController.mine));
+router.post('/me/documents', own, express.json({ limit: '5mb' }), asyncHandler(documentController.upload));
+router.get('/me/documents/:id', own, asyncHandler(documentController.download));
+router.delete('/me/documents/:id', own, asyncHandler(documentController.remove));
 // Must stay after the /me routes so that "me" is not read as an id.
 router.get('/:id', asyncHandler(providerController.getPublic));
 

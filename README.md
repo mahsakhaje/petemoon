@@ -2,7 +2,9 @@
 
 - `pet-services-app`: customer app (Next.js)
 - `pet-services-backend`: API (Express, Prisma, PostgreSQL)
-- `pet-services-dashboard`: admin dashboard (Next.js)
+- `pet-services-dashboard`: admin and provider panel (Next.js)
+- `pet-services-mobile`: Android WebView shell (Flutter)
+- [راهنمای استقرار](docs/deploy.md)
 
 ## اجرای محلی
 
@@ -12,6 +14,9 @@
 DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/pet_services
 JWT_SECRET=یک-رشته‌ی-تصادفی-و-طولانی
 PORT=3001
+# برای ورودهای پشت سر هم هنگام آزمایش
+OTP_RESEND_SECONDS=0
+OTP_HOURLY_LIMIT=100
 ```
 
 سپس:
@@ -43,3 +48,7 @@ cd pet-services-dashboard && npm install && npm run dev -- -p 3002
 ## پنل ارائه‌دهنده
 
 در همان داشبورد (پورت ۳۰۰۲)، صفحه‌ی ورود به‌طور پیش‌فرض برای ارائه‌دهنده است. مرکز تازه با «ثبت‌نام مرکز تازه» ساخته می‌شود و تا تأیید ادمین در اپ دیده نمی‌شود.
+
+## پت‌شاپ
+
+در نسخه‌ی اول غیرفعال است. برای برگرداندن: `SHOP_ENABLED=true` در بک‌اند، و خط‌های کامنت‌شده با عبارت «پت‌شاپ در نسخه‌ی اول» در اپ و داشبورد.

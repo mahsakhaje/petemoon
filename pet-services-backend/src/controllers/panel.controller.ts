@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import { DAY, nightsOf, tehran } from '../lib/schedule';
 import { AuthRequest } from '../middleware/auth.middleware';
+import { notifyOwner } from '../lib/notify';
 
 // Everything here belongs to the signed-in provider; each query filters on req.user.id.
 
@@ -36,8 +37,16 @@ export const panelController = {
       where: { id: req.params.id, providerId: req.user!.id, status: { in: [...bookingMoves[status]] } },
       data: { status },
     });
-    if (!count) res.status(409).json({ message: 'This booking cannot be changed' });
-    else res.json({ status });
+    if (!count) {
+      res.status(409).json({ message: 'This booking cannot be changed' });
+      return;
+    }
+    const booking = await prisma.booking.findUnique({
+      where: { id: req.params.id },
+      include: { user: { select: { phone: true } }, provider: { select: { name: true } } },
+    });
+    if (booking) notifyOwner(booking, status);
+    res.json({ status });
   },
 
   async orderStatus(req: AuthRequest, res: Response): Promise<void> {

@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpLeft, Bed, ChevronLeft, GraduationCap, History, LayoutGrid, Search, SquarePlus, Store, TreePine } from 'lucide-react';
+import { ArrowUpLeft, Bed, ChevronLeft, GraduationCap, History, LayoutGrid, Search, SquarePlus, TreePine } from 'lucide-react';
 import { Park, Provider, routes } from '@/lib/api';
 import { useApi } from '@/lib/hooks';
 import { byDistance, distanceText, useArea } from '@/lib/location';
@@ -11,7 +11,8 @@ import { BackButton, card, Empty, fa, Loading, Photo, RatingLine } from '@/compo
 const chips = [
   { key: '', label: 'همه', Icon: LayoutGrid },
   { key: 'CLINIC', label: 'کلینیک', Icon: SquarePlus },
-  { key: 'SHOP', label: 'پت‌شاپ', Icon: Store },
+  // پت‌شاپ در نسخه‌ی اول غیرفعال است
+  // { key: 'SHOP', label: 'پت‌شاپ', Icon: Store },
   { key: 'place', label: 'مکان', Icon: TreePine },
   { key: 'TRAINER', label: 'مربی', Icon: GraduationCap },
   { key: 'BOARDING', label: 'پانسیون', Icon: Bed },
@@ -88,7 +89,7 @@ export default function SearchPage() {
         <form onSubmit={(e: FormEvent) => { e.preventDefault(); remember(); }} className="flex-1 flex items-center gap-3 bg-canvas rounded-2xl px-4">
           <Search className="text-ink-faint" />
           <input autoFocus value={query} onChange={(e) => setQuery(e.target.value)} aria-label="جستجو"
-            placeholder="جستجوی کلینیک، پت‌شاپ، مربی…" className="flex-1 min-w-0 bg-transparent outline-none" />
+            placeholder="جستجوی کلینیک، پانسیون، مربی…" className="flex-1 min-w-0 bg-transparent outline-none" />
         </form>
       </div>
       <div className="flex gap-2 overflow-x-auto no-scrollbar px-5 py-4">

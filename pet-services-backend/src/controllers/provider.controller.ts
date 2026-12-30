@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import { withRatings } from '../lib/ratings';
+import { config } from '../lib/config';
 import { AuthRequest } from '../middleware/auth.middleware';
 import { providerSchema } from './manage.controller';
 
@@ -42,6 +43,7 @@ export const providerController = {
       isApproved: true,
       isActive: true,
       ...(type ? { type } : {}),
+      ...(config.shopEnabled ? {} : { NOT: { type: 'SHOP' as const } }),
       ...(q ? { name: { contains: q, mode: 'insensitive' as const } } : {}),
       ...(service
         ? {
@@ -68,7 +70,10 @@ export const providerController = {
 
   async getPublic(req: AuthRequest, res: Response): Promise<void> {
     const provider = await prisma.provider.findFirst({
-      where: { id: req.params.id, isApproved: true, isActive: true },
+      where: {
+        id: req.params.id, isApproved: true, isActive: true,
+        ...(config.shopEnabled ? {} : { NOT: { type: 'SHOP' as const } }),
+      },
       select: { ...publicFields, services: { where: { isActive: true } }, doctors: { where: { isActive: true } } },
     });
 

@@ -2,6 +2,8 @@ import { Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import { AuthRequest } from '../middleware/auth.middleware';
+import { notify, when } from '../lib/notify';
+import { config } from '../lib/config';
 import { isClosedDate, isOutsideHours, nightsOf, tehran } from '../lib/schedule';
 
 const createBookingSchema = z.object({
@@ -23,14 +25,23 @@ export const bookingController = {
       include: {
         provider: {
           select: {
-            type: true, capacity: true, is24h: true, opensAt: true, closesAt: true,
+            type: true, phone: true, capacity: true, is24h: true, opensAt: true, closesAt: true,
             closedWeekdays: true, closedDates: true,
           },
         },
       },
     });
 
-    if (!service) {
+    // Every request texts the provider, so one person may not have many unanswered ones.
+    const waiting = await prisma.booking.count({
+      where: { userId: req.user!.id, status: 'PENDING', scheduledAt: { gt: new Date() } },
+    });
+    if (waiting >= 5) {
+      res.status(429).json({ message: 'You have too many requests waiting for an answer' });
+      return;
+    }
+
+    if (!service || (service.provider.type === 'SHOP' && !config.shopEnabled)) {
       res.status(404).json({ message: 'Service not found' });
       return;
     }
@@ -104,6 +115,7 @@ export const bookingController = {
       },
     });
 
+    notify(provider.phone, `درخواست رزرو تازه برای ${when(start)}. برای تأیید وارد پنل شوید.`);
     res.status(201).json(booking);
   },
 
@@ -136,8 +148,14 @@ export const bookingController = {
   async cancel(req: AuthRequest, res: Response): Promise<void> {
     const { id } = req.params;
 
+    // A confirmed booking can still be cancelled until it starts.
     const booking = await prisma.booking.findFirst({
-      where: { id, userId: req.user!.id, status: 'PENDING' },
+      where: {
+        id,
+        userId: req.user!.id,
+        OR: [{ status: 'PENDING' }, { status: 'CONFIRMED', scheduledAt: { gt: new Date() } }],
+      },
+      include: { provider: { select: { phone: true } } },
     });
 
     if (!booking) {
@@ -150,6 +168,7 @@ export const bookingController = {
       data: { status: 'CANCELLED' },
     });
 
+    notify(booking.provider.phone, `رزرو ${when(booking.scheduledAt)} توسط مشتری لغو شد.`);
     res.json(updated);
   },
 };

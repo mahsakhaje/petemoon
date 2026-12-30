@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
+import { config } from '../lib/config';
 import { AuthRequest } from '../middleware/auth.middleware';
 
 const createOrderSchema = z.object({
@@ -18,6 +19,10 @@ const createOrderSchema = z.object({
 
 export const orderController = {
   async create(req: AuthRequest, res: Response): Promise<void> {
+    if (!config.shopEnabled) {
+      res.status(404).json({ message: 'Pet shops are not available yet' });
+      return;
+    }
     const { providerId, items, notes } = createOrderSchema.parse(req.body);
 
     const serviceIds = [...new Set(items.map((i) => i.serviceId))];

@@ -1,17 +1,13 @@
-version: '3.9'
-
 services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: petuser
-      POSTGRES_PASSWORD: petpass
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
       POSTGRES_DB: pet_services
     volumes:
       - pgdata:/var/lib/postgresql/data
-    ports:
-      - '5432:5432'
 
   api:
     build: .
@@ -19,15 +15,18 @@ services:
     depends_on:
       - db
     environment:
-      DATABASE_URL: postgresql://petuser:petpass@db:5432/pet_services
-      JWT_SECRET: ${JWT_SECRET}
-      JWT_EXPIRES_IN: 7d
-      OTP_EXPIRY_MINUTES: 5
+      DATABASE_URL: postgresql://petuser:${POSTGRES_PASSWORD}@db:5432/pet_services
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET}
+      CORS_ORIGINS: ${CORS_ORIGINS:?set CORS_ORIGINS}
+      TRUST_PROXY: 1
       PORT: 3001
       NODE_ENV: production
-      SMS_PROVIDER: mock
+      SMS_PROVIDER: kavenegar
+      KAVENEGAR_API_KEY: ${KAVENEGAR_API_KEY:?set KAVENEGAR_API_KEY}
+      KAVENEGAR_SENDER: ${KAVENEGAR_SENDER}
     ports:
-      - '3001:3001'
+      # Only the reverse proxy on this machine reaches the API.
+      - '127.0.0.1:3001:3001'
     command: >
       sh -c "npx prisma migrate deploy && node dist/index.js"
 

@@ -35,7 +35,8 @@ export default function BookingSheet({ provider, initial, title, onClose }: { pr
     } catch (error) {
       const status = error instanceof ApiError ? error.status : 0;
       setMessage(
-        status === 409 ? 'این زمان پر است. زمان دیگری انتخاب کنید.'
+        status === 429 ? 'چند درخواست بی‌پاسخ دارید. تا پاسخ آن‌ها صبر کنید.'
+          : status === 409 ? 'این زمان پر است. زمان دیگری انتخاب کنید.'
           : status === 422 ? 'مرکز در این زمان تعطیل است. زمان دیگری انتخاب کنید.'
           : status === 400 ? (boarding ? 'تاریخ ورود و خروج را بررسی کنید.' : 'زمان باید در آینده باشد.')
           : 'ثبت رزرو انجام نشد.'

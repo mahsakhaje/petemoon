@@ -53,13 +53,23 @@ export default function ProfilePage() {
     setSheet(kind);
   };
 
+  async function remove() {
+    if (!window.confirm('حساب و اطلاعات حیوانات، نظرها و گفتگوهای شما برای همیشه حذف و رزروهای پیش‌رو لغو می‌شوند. ادامه می‌دهید؟')) return;
+    try {
+      await api('/users/me', { method: 'DELETE' });
+      setToken(null);
+    } catch {
+      window.alert('حذف حساب انجام نشد.');
+    }
+  }
+
   const menu = [
     { href: '/profile/reminders', label: 'یادآورها', Icon: BellRing, count: data?.reminders.length, hot: true },
     { href: '/profile/health', label: 'وزن و سلامت', Icon: Scale },
     { href: '/favorites', label: 'علاقه‌مندی‌ها', Icon: Heart, count: favorites },
     { href: '/profile/reviews', label: 'نظرات من', Icon: MessageSquareText, count: data?.reviewCount },
     { href: '/questions', label: 'پرسش‌های من', Icon: MessagesSquare },
-    { href: '/profile/bookings', label: 'رزروها و سفارش‌ها', Icon: CalendarDays },
+    { href: '/profile/bookings', label: 'رزروها', Icon: CalendarDays },
   ];
 
   return (
@@ -129,6 +139,12 @@ export default function ProfilePage() {
             </Link>
           ))}
         </nav>
+
+        <div className="flex justify-center gap-5 text-sm text-ink-faint">
+          <Link href="/terms">قوانین استفاده</Link>
+          <Link href="/privacy">حریم خصوصی</Link>
+          {data && <button type="button" onClick={remove} className="text-coral-700">حذف حساب</button>}
+        </div>
 
         {data && latest && (
           <section>

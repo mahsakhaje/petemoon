@@ -52,6 +52,8 @@ export default function LoginPage() {
         setSent(false);
         setCode('');
         setError('این شماره هنوز ثبت‌نام نکرده است. نام و نوع مرکز را وارد کنید و کد تازه بگیرید.');
+      } else if (e?.response?.status === 429) {
+        setError('درخواست‌ها زیاد شده است. کمی بعد دوباره تلاش کنید.');
       } else {
         setError(sent ? 'کد نادرست یا منقضی است.' : 'ارسال کد انجام نشد. شماره را بررسی کنید.');
       }
@@ -74,7 +76,7 @@ export default function LoginPage() {
               value={name} onChange={(e) => setName(e.target.value)} />
             <select className={input} required aria-label="نوع مرکز" value={providerType} onChange={(e) => setProviderType(e.target.value)}>
               <option value="">نوع مرکز</option>
-              {Object.entries(typeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              {Object.entries(typeLabels).filter(([value]) => value !== 'SHOP' /* پت‌شاپ در نسخه‌ی اول غیرفعال است */).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </>
         )}

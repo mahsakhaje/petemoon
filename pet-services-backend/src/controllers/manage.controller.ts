@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import { AuthRequest } from '../middleware/auth.middleware';
+import { notifyOwner } from '../lib/notify';
 
 const text = (max: number) =>
   z.string().trim().max(max).nullish().transform((v) => (v === '' ? null : v));
@@ -63,7 +64,13 @@ export const manageController = {
 
   async bookingStatus(req: AuthRequest, res: Response): Promise<void> {
     const { status } = z.object({ status: z.enum(['CONFIRMED', 'COMPLETED', 'CANCELLED']) }).parse(req.body);
-    res.json(await prisma.booking.update({ where: { id: req.params.id }, data: { status } }));
+    const booking = await prisma.booking.update({
+      where: { id: req.params.id },
+      data: { status },
+      include: { user: { select: { phone: true } }, provider: { select: { name: true } } },
+    });
+    notifyOwner(booking, status);
+    res.json({ status });
   },
 
   async conversations(_req: AuthRequest, res: Response): Promise<void> {

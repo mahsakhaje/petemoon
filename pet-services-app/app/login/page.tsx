@@ -2,7 +2,8 @@
 
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { api, setToken } from '@/lib/api';
+import Link from 'next/link';
+import { api, ApiError, setToken } from '@/lib/api';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -27,7 +28,11 @@ export default function LoginPage() {
         // Only paths inside this app.
         router.replace(next && /^\/[a-z]/.test(next) ? next : '/profile');
       }
-    } catch {
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 429) {
+        setError('درخواست‌ها زیاد شده است. کمی بعد دوباره تلاش کنید.');
+        return;
+      }
       setError(sent ? 'کد نادرست یا منقضی است.' : 'ارسال کد انجام نشد. شماره را بررسی کنید.');
     } finally {
       setBusy(false);
@@ -49,6 +54,9 @@ export default function LoginPage() {
         {sent ? 'ورود' : 'دریافت کد'}
       </button>
       <p role="alert" className="text-sm text-coral-700">{error}</p>
+      <p className="text-xs text-ink-faint">
+        با ورود، <Link href="/terms" className="text-brand-600">قوانین استفاده</Link> و <Link href="/privacy" className="text-brand-600">حریم خصوصی</Link> را می‌پذیرید.
+      </p>
     </form>
   );
 }

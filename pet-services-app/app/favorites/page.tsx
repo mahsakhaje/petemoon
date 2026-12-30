@@ -11,7 +11,8 @@ type Item = { type: FavoriteType; id: string; title: string; subtitle: string; i
 
 const sections: { label: string; types: FavoriteType[] }[] = [
   { label: 'کلینیک‌ها', types: ['clinic'] },
-  { label: 'فروشگاه‌ها', types: ['petshop'] },
+  // پت‌شاپ در نسخه‌ی اول غیرفعال است
+  // { label: 'فروشگاه‌ها', types: ['petshop'] },
   { label: 'مربی‌ها', types: ['trainer'] },
   { label: 'مکان‌ها', types: ['park', 'boarding'] },
   { label: 'مقاله‌ها', types: ['education'] },

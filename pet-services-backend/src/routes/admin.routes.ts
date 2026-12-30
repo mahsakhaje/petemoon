@@ -5,6 +5,7 @@ import { contentController } from '../controllers/content.controller';
 import { reviewController } from '../controllers/review.controller';
 import { manageController } from '../controllers/manage.controller';
 import { adminController } from '../controllers/admin.controller';
+import { documentController } from '../controllers/document.controller';
 import { authenticate, requireRole } from '../middleware/auth.middleware';
 
 const router = Router();
@@ -24,6 +25,8 @@ router.patch('/doctors/:id', asyncHandler(contentController.updateDoctor));
 router.delete('/doctors/:id', asyncHandler(contentController.deleteDoctor));
 router.get('/reviews', asyncHandler(reviewController.adminList));
 router.patch('/reviews/:id', asyncHandler(reviewController.moderate));
+router.get('/providers/:id/documents', asyncHandler(documentController.adminList));
+router.get('/documents/:id', asyncHandler(documentController.adminDownload));
 router.get('/providers/:id', asyncHandler(manageController.provider));
 router.patch('/providers/:id', asyncHandler(manageController.updateProvider));
 router.post('/providers/:id/services', asyncHandler(manageController.addService));

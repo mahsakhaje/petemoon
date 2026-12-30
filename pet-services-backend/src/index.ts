@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import { config } from './lib/config';
 
 import authRoutes from './routes/auth.routes';
 import providerRoutes from './routes/provider.routes';
@@ -20,8 +21,18 @@ import { errorHandler } from './middleware/error.middleware';
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-app.use(cors());
-app.use(express.json());
+// Behind a reverse proxy the visitor's address is in X-Forwarded-For.
+if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY));
+app.use(cors({ origin: config.corsOrigins }));
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  next();
+});
+// Document uploads are larger; their route reads the body itself, after checking who is sending it.
+const json = express.json();
+app.use((req, res, next) =>
+  req.method === 'POST' && /\/documents\/?$/.test(req.path) ? next() : json(req, res, next)
+);
 
 app.use('/api/auth', authRoutes);
 app.use('/api/providers', providerRoutes);

@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken';
+import { config } from './config';
 
-const JWT_SECRET = process.env.JWT_SECRET ?? 'dev_secret_change_in_production';
+const JWT_SECRET = config.jwtSecret;
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN ?? '7d';
 
 export interface JwtPayload {

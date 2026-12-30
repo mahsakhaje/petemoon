@@ -88,7 +88,7 @@ export default function Home() {
           </Link>
         </div>
         <Link href="/search" className="flex items-center gap-3 bg-white text-ink-faint rounded-2xl px-4 py-4 shadow-card">
-          <Search /> جستجوی کلینیک، پت‌شاپ، مربی…
+          <Search /> جستجوی کلینیک، پانسیون، مربی…
         </Link>
       </header>
 
@@ -128,7 +128,8 @@ export default function Home() {
               </div>
             </section>
 
-            {carousel('SHOP', 'پت‌شاپ‌ها')}
+            {/* پت‌شاپ در نسخه‌ی اول غیرفعال است؛ برای برگرداندن این خط را از کامنت درآورید.
+            {carousel('SHOP', 'پت‌شاپ‌ها')} */}
           </>
         )}
       </div>

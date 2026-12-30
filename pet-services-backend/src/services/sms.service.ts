@@ -1,10 +1,15 @@
 interface SmsProvider {
   sendOtp(phone: string, code: string): Promise<void>;
+  send(phone: string, message: string): Promise<void>;
 }
 
 class MockSmsProvider implements SmsProvider {
   async sendOtp(phone: string, code: string): Promise<void> {
     console.log(`[MOCK SMS] To: ${phone} | OTP: ${code}`);
+  }
+
+  async send(phone: string, message: string): Promise<void> {
+    console.log(`[MOCK SMS] To: ${phone} | ${message}`);
   }
 }
 
@@ -20,7 +25,11 @@ class KavehNegarSmsProvider implements SmsProvider {
     }
   }
 
-  async sendOtp(phone: string, code: string): Promise<void> {
+  sendOtp(phone: string, code: string): Promise<void> {
+    return this.send(phone, `کد تأیید شما: ${code}`);
+  }
+
+  async send(phone: string, message: string): Promise<void> {
     const url = `https://api.kavenegar.com/v1/${this.apiKey}/sms/send.json`;
 
     const response = await fetch(url, {
@@ -29,7 +38,7 @@ class KavehNegarSmsProvider implements SmsProvider {
       body: new URLSearchParams({
         receptor: phone,
         sender: this.sender,
-        message: `کد تأیید شما: ${code}`,
+        message,
       }),
     });
 

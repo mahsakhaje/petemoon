@@ -43,6 +43,7 @@ model User {
   isAdmin   Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  deletedAt DateTime?
 
   bookings Booking[]
   orders   Order[]
@@ -57,6 +58,7 @@ model OtpCode {
   code      String
   expiresAt DateTime
   used      Boolean  @default(false)
+  attempts  Int      @default(0)
   createdAt DateTime @default(now())
 
   @@index([phone])
@@ -94,7 +96,8 @@ model Provider {
   services Service[]
   bookings Booking[]
   orders   Order[]
-  doctors  Doctor[]
+  doctors   Doctor[]
+  documents ProviderDocument[]
 
   @@index([type])
 }
@@ -327,4 +330,19 @@ model Message {
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
 
   @@index([conversationId])
+}
+
+// A licence or permit a provider uploads so the admin can verify them. Never public.
+model ProviderDocument {
+  id         String   @id @default(uuid())
+  providerId String
+  fileName   String
+  mimeType   String
+  size       Int
+  data       Bytes
+  createdAt  DateTime @default(now())
+
+  provider Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@index([providerId])
 }

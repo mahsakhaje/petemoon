@@ -25,9 +25,10 @@ const date = (value: string) => new Date(value).toLocaleString('fa-IR', { dateSt
 
 export default function Page() {
   return (
-    <Gate title="رزروها و سفارش‌ها" path="/profile/bookings">
+    <Gate title="رزروها" path="/profile/bookings">
       <List title="رزروهای من" base="/bookings" />
-      <List title="سفارش‌های من" base="/orders" />
+      {/* پت‌شاپ در نسخه‌ی اول غیرفعال است
+      <List title="سفارش‌های من" base="/orders" /> */}
     </Gate>
   );
 }
@@ -60,7 +61,7 @@ function List({ title, base }: { title: string; base: '/bookings' | '/orders' })
           </span>
           <span className="text-left shrink-0">
             <span className="block">{labels[item.status] ?? item.status}</span>
-            {item.status === 'PENDING' && <button type="button" onClick={() => cancel(item.id)} className="text-coral-700 mt-2">لغو</button>}
+            {(item.status === 'PENDING' || (item.status === 'CONFIRMED' && new Date(item.scheduledAt!) > new Date())) && <button type="button" onClick={() => window.confirm('لغو شود؟') && cancel(item.id)} className="text-coral-700 mt-2">لغو</button>}
           </span>
         </div>
       ))}

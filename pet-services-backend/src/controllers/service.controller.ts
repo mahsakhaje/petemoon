@@ -1,5 +1,6 @@
 import { Response } from 'express';
 import { prisma } from '../lib/prisma';
+import { config } from '../lib/config';
 import { AuthRequest } from '../middleware/auth.middleware';
 import { serviceSchema } from './manage.controller';
 
@@ -11,6 +12,7 @@ export const serviceController = {
       isApproved: true,
       isActive: true,
       ...(type ? { type: type as any } : {}),
+      ...(config.shopEnabled ? {} : { NOT: { type: 'SHOP' as const } }),
     };
 
     const [services, total] = await Promise.all([

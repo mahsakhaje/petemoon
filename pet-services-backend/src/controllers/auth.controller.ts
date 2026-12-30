@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import { otpService } from '../services/otp.service';
 import { signToken } from '../lib/jwt';
+import { config } from '../lib/config';
 
 const phoneSchema = z.object({
   phone: z.string().regex(/^09[0-9]{9}$/, 'Invalid Iranian phone number'),
@@ -19,13 +20,17 @@ const verifySchema = z.object({
 export const authController = {
   async sendOtp(req: Request, res: Response): Promise<void> {
     const { phone } = phoneSchema.parse(req.body);
-    await otpService.sendOtp(phone);
-    res.json({ message: 'OTP sent' });
+    if (await otpService.sendOtp(phone)) res.json({ message: 'OTP sent' });
+    else res.status(429).json({ message: 'Too many codes requested, try again later' });
   },
 
   async verifyOtp(req: Request, res: Response): Promise<void> {
     const body = verifySchema.parse(req.body);
     const { phone, code, role, providerType, name } = body;
+    if (providerType === 'SHOP' && !config.shopEnabled) {
+      res.status(400).json({ message: 'Pet shops are not available yet' });
+      return;
+    }
 
     const isValid = await otpService.verifyOtp(phone, code);
     if (!isValid) {

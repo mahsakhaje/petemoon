@@ -10,6 +10,7 @@ router.use(authenticate, requireRole('user', 'admin'));
 
 router.get('/me', asyncHandler(userController.getMe));
 router.patch('/me', asyncHandler(userController.updateMe));
+router.delete('/me', asyncHandler(userController.deleteMe));
 router.get('/me/overview', asyncHandler(meController.overview));
 router.post('/me/pets', asyncHandler(meController.addPet));
 router.delete('/me/pets/:id', asyncHandler(meController.removePet));
