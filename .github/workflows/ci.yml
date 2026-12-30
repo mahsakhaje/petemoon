@@ -1,0 +1,79 @@
+# Checks every change before it reaches the release branch.
+name: CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: pet
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:ci@localhost:5432/pet
+      APP_ENV: development
+      JWT_SECRET: ci-only-value-not-used-anywhere-else
+    defaults:
+      run:
+        working-directory: pet-services-backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: pet-services-backend/package-lock.json
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run build
+      - name: Create the database tables and demo data
+        run: npx prisma db push --skip-generate && npm run seed
+      - name: Start the API and ask it for data
+        run: |
+          node dist/index.js &
+          curl --fail --silent --retry 15 --retry-delay 1 --retry-connrefused http://localhost:3001/health
+          curl --fail --silent --output /dev/null http://localhost:3001/api/providers
+          curl --fail --silent --output /dev/null http://localhost:3001/api/parks
+          curl --fail --silent --output /dev/null http://localhost:3001/api/articles
+
+  app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pet-services-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: pet-services-app/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  dashboard:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pet-services-dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: pet-services-dashboard/package-lock.json
+      - run: npm ci
+      - run: npm run build
