@@ -35,3 +35,7 @@ cd pet-services-dashboard && npm install && npm run dev -- -p 3002
 - کد ورود در حالت آزمایشی داخل لاگ بک‌اند چاپ می‌شود.
 - برای ادمین‌شدن، یک بار وارد شوید و بعد `isAdmin` همان کاربر را در دیتابیس `true` کنید (مثلاً با `npx prisma studio`).
 - اگر API روی آدرس دیگری است، `NEXT_PUBLIC_API_URL` را برای اپ و داشبورد تنظیم کنید.
+
+## بعد از هر تغییر اسکیما
+
+`npx prisma db push` و سپس `npx prisma generate` را دوباره اجرا کنید.

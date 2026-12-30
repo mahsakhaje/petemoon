@@ -1,5 +1,5 @@
-import ProviderList from '@/components/ProviderList';
+import { redirect } from 'next/navigation';
 
 export default function Page() {
-  return <ProviderList type="CLINIC" />;
+  redirect('/search?type=CLINIC');
 }

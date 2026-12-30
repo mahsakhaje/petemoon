@@ -5,7 +5,7 @@ import { authenticate, requireRole } from '../middleware/auth.middleware';
 
 const router = Router();
 
-router.use(authenticate, requireRole('user'));
+router.use(authenticate, requireRole('user', 'admin'));
 
 router.post('/', asyncHandler(bookingController.create));
 router.get('/me', asyncHandler(bookingController.myBookings));

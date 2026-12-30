@@ -30,6 +30,8 @@ const parkSchema = z.object({
   hours: optional(100),
   imageUrl,
   features: z.array(z.string().trim().min(1).max(60)).max(30).optional(),
+  lat: z.number().min(-90).max(90).nullish(),
+  lng: z.number().min(-180).max(180).nullish(),
 });
 
 const doctorSchema = z.object({
@@ -48,8 +50,12 @@ export const contentController = {
   },
   async article(req: AuthRequest, res: Response): Promise<void> {
     const item = await prisma.article.findFirst({ where: { id: req.params.id, ...publishedOnly } });
-    if (!item) res.status(404).json({ message: 'Article not found' });
-    else res.json(item);
+    if (!item) {
+      res.status(404).json({ message: 'Article not found' });
+      return;
+    }
+    await prisma.article.update({ where: { id: item.id }, data: { views: { increment: 1 } } });
+    res.json({ ...item, views: item.views + 1 });
   },
   async parks(_req: AuthRequest, res: Response): Promise<void> {
     const parks = await prisma.park.findMany({ orderBy: { name: 'asc' } });

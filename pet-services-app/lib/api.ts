@@ -7,6 +7,8 @@ export interface Service {
   name: string;
   price: string; // Prisma sends Decimal values as strings
   duration: number | null;
+  description: string | null;
+  sessions: number | null;
 }
 
 export interface Provider {
@@ -23,6 +25,14 @@ export interface Provider {
   rating: number | null;
   reviewCount: number;
   doctors?: Doctor[];
+  lat: number | null;
+  lng: number | null;
+  opensAt: number | null;
+  closesAt: number | null;
+  is24h: boolean;
+  specialty: string | null;
+  experienceYears: number | null;
+  studentCount: number | null;
 }
 
 export interface Doctor {
@@ -43,6 +53,8 @@ export interface Park {
   hours: string | null;
   imageUrl: string | null;
   features: string[];
+  lat: number | null;
+  lng: number | null;
   rating: number | null;
   reviewCount: number;
 }
@@ -55,6 +67,7 @@ export interface Article {
   content: string;
   imageUrl: string | null;
   createdAt: string;
+  views: number;
 }
 
 export const routes: Record<ProviderType, 'clinic' | 'petshop' | 'boarding' | 'trainer'> = {
@@ -106,4 +119,11 @@ export function setToken(token: string | null) {
     return;
   }
   window.dispatchEvent(new Event(AUTH_EVENT));
+}
+
+export interface Overview {
+  user: { name: string; phone: string; createdAt: string };
+  pets: { id: string; name: string; species: 'DOG' | 'CAT' | 'BIRD' | 'OTHER' }[];
+  reminders: { id: string; title: string; dueAt: string; pet: { name: string } }[];
+  reviewCount: number;
 }

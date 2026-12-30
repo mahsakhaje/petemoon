@@ -3,6 +3,7 @@
 import { Provider } from '@/lib/types';
 import { Table, THead, TBody, TR, TH, TD } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
 interface ProviderTableProps {
@@ -63,6 +64,7 @@ export function ProviderTable({ providers, onApprove, onToggle, loading }: Provi
             </TD>
             <TD>
               <div className="flex items-center gap-2">
+                <Link href={`/providers/${p.id}`} className="text-sm font-medium text-accent-600">ویرایش</Link>
                 {!p.isApproved && (
                   <Button size="sm" variant="primary" onClick={() => onApprove(p.id)}>
                     تأیید

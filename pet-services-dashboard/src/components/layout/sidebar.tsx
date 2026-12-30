@@ -11,6 +11,7 @@ const navItems = [
   { href: '/articles', label: 'مقاله‌ها', icon: '📝' },
   { href: '/parks', label: 'پارک‌ها', icon: '🌳' },
   { href: '/doctors', label: 'پزشکان', icon: '🩺' },
+  { href: '/questions', label: 'پرسش‌ها', icon: '💬' },
   { href: '/reviews', label: 'نظرها', icon: '★' },
   { href: '/analytics', label: 'آنالیتیکس', icon: '📊' },
 ];

@@ -3,30 +3,28 @@
 import Link from 'next/link';
 import { Doctor } from '@/lib/api';
 import { useApi } from '@/lib/hooks';
-import Header from './Header';
-import Rating from './Rating';
 import Reviews from './Reviews';
-import Status from './Status';
+import { card, Loading, primary, RatingLine, StickyAction, TopBar } from './ui';
 
 export default function DoctorDetail({ id }: { id: string }) {
   const { data: doctor, error, reload } = useApi<Doctor>(`/doctors/${encodeURIComponent(id)}`);
 
-  if (!doctor) return <Status error={error} />;
+  if (!doctor) return <Loading error={error} />;
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Header title={doctor.name} back={`/clinic/${doctor.provider?.id}`} />
+    <div>
+      <TopBar title={doctor.name} />
       <div className="px-6 py-6 space-y-6">
-        <div className="bg-white rounded-xl shadow-sm p-4 space-y-1">
-          {doctor.specialty && <p className="text-gray-800">{doctor.specialty}</p>}
-          <p className="text-sm text-gray-600">{doctor.provider?.name}</p>
-          <Rating value={doctor.rating} count={doctor.reviewCount} />
+        <div className={`${card} p-5 space-y-1`}>
+          {doctor.specialty && <p>{doctor.specialty}</p>}
+          <Link href={`/clinic/${doctor.provider?.id}`} className="block text-brand-600">{doctor.provider?.name}</Link>
+          <RatingLine rating={doctor.rating} count={doctor.reviewCount} />
         </div>
-        <Link href={`/online-visit/chat/${doctor.id}`} className="block text-center bg-orange-500 text-white rounded-xl py-3 font-medium">
-          شروع گفت‌وگو
-        </Link>
         <Reviews targetType="DOCTOR" targetId={doctor.id} onChange={reload} />
       </div>
+      <StickyAction>
+        <Link href={`/questions/${doctor.id}`} className={`${primary} block text-center`}>شروع گفتگو</Link>
+      </StickyAction>
     </div>
   );
 }

@@ -9,15 +9,17 @@ const createBookingSchema = z.object({
     .string()
     .datetime({ offset: true })
     .refine((value) => new Date(value).getTime() > Date.now(), 'Time must be in the future'),
-  notes: z.string().optional(),
+  endsAt: z.string().datetime({ offset: true }).optional(),
+  notes: z.string().max(500).optional(),
 });
 
 export const bookingController = {
   async create(req: AuthRequest, res: Response): Promise<void> {
-    const { serviceId, scheduledAt, notes } = createBookingSchema.parse(req.body);
+    const { serviceId, scheduledAt, endsAt, notes } = createBookingSchema.parse(req.body);
 
     const service = await prisma.service.findFirst({
       where: { id: serviceId, isActive: true, provider: { isApproved: true, isActive: true } },
+      include: { provider: { select: { type: true } } },
     });
 
     if (!service) {
@@ -25,11 +27,23 @@ export const bookingController = {
       return;
     }
 
+    // A boarding stay is priced per night; other services are booked for one time slot.
+    const boarding = service.provider.type === 'BOARDING';
+    const nights = boarding && endsAt
+      ? Math.ceil((new Date(endsAt).getTime() - new Date(scheduledAt).getTime()) / 86_400_000)
+      : 0;
+    if (boarding && !(nights >= 1 && nights <= 90)) {
+      res.status(400).json({ message: 'Check-out must be after check-in' });
+      return;
+    }
+
+    // Boarding has room for several pets, so only the user's own duplicate is rejected there.
     const taken = await prisma.booking.findFirst({
       where: {
         serviceId,
         scheduledAt: new Date(scheduledAt),
         status: { in: ['PENDING', 'CONFIRMED'] },
+        ...(boarding ? { userId: req.user!.id } : {}),
       },
     });
 
@@ -45,7 +59,8 @@ export const bookingController = {
         serviceId,
         scheduledAt: new Date(scheduledAt),
         notes,
-        totalAmount: service.price,
+        endsAt: boarding ? new Date(endsAt!) : null,
+        totalAmount: boarding ? Number(service.price) * nights : service.price,
       },
       include: {
         service: true,

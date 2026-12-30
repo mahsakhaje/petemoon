@@ -1,0 +1,18 @@
+import type { Provider } from './api';
+
+export function openBadge(p: Pick<Provider, 'is24h' | 'opensAt' | 'closesAt'>) {
+  if (p.is24h) return { text: '۲۴ ساعته', tone: 'bg-coral-50 text-coral-700' };
+  if (p.opensAt === null || p.closesAt === null) return null;
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Asia/Tehran' }).format(new Date()));
+  return hour >= p.opensAt && hour < p.closesAt
+    ? { text: `باز تا ${p.closesAt.toLocaleString('fa-IR')}`, tone: 'bg-brand-50 text-brand-700' }
+    : { text: 'بسته', tone: 'bg-gray-100 text-ink-soft' };
+}
+
+export const readMinutes = (text: string) => Math.max(1, Math.ceil(text.trim().split(/\s+/).length / 180));
+
+export function daysLeft(date: string) {
+  const days = Math.ceil((new Date(date).getTime() - Date.now()) / 86_400_000);
+  if (days < 0) return 'تاریخ گذشته';
+  return days === 0 ? 'امروز' : `${days.toLocaleString('fa-IR')} روز دیگر`;
+}

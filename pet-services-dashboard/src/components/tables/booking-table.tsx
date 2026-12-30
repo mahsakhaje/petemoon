@@ -2,11 +2,13 @@
 
 import { Booking } from '@/lib/types';
 import { Table, THead, TBody, TR, TH, TD } from '@/components/ui/table';
+import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 
 interface BookingTableProps {
   bookings: Booking[];
   loading?: boolean;
+  onStatus: (id: string, status: 'CONFIRMED' | 'COMPLETED' | 'CANCELLED') => void;
 }
 
 const statusVariant: Record<string, 'default' | 'warning' | 'success' | 'danger' | 'info'> = {
@@ -23,7 +25,7 @@ const statusLabel: Record<string, string> = {
   CANCELLED: 'لغو شده',
 };
 
-export function BookingTable({ bookings, loading }: BookingTableProps) {
+export function BookingTable({ bookings, loading, onStatus }: BookingTableProps) {
   if (loading) {
     return (
       <div className="space-y-2">
@@ -51,6 +53,7 @@ export function BookingTable({ bookings, loading }: BookingTableProps) {
           <TH>ارائه‌دهنده</TH>
           <TH>زمان رزرو</TH>
           <TH>وضعیت</TH>
+          <TH>عملیات</TH>
         </tr>
       </THead>
       <TBody>
@@ -66,6 +69,13 @@ export function BookingTable({ bookings, loading }: BookingTableProps) {
               <Badge variant={statusVariant[b.status] ?? 'default'}>
                 {statusLabel[b.status] ?? b.status}
               </Badge>
+            </TD>
+            <TD>
+              <div className="flex gap-2">
+                {b.status === 'PENDING' && <Button size="sm" onClick={() => onStatus(b.id, 'CONFIRMED')}>تأیید</Button>}
+                {b.status === 'CONFIRMED' && <Button size="sm" variant="secondary" onClick={() => onStatus(b.id, 'COMPLETED')}>انجام شد</Button>}
+                {(b.status === 'PENDING' || b.status === 'CONFIRMED') && <Button size="sm" variant="ghost" onClick={() => onStatus(b.id, 'CANCELLED')}>لغو</Button>}
+              </div>
             </TD>
           </TR>
         ))}

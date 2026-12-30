@@ -1,6 +1,6 @@
-import DoctorChat from '@/components/DoctorChat';
+import Chat from '@/components/Chat';
 
 export default async function Page({ params }: { params: Promise<{ doctorId: string }> }) {
   const { doctorId } = await params;
-  return <DoctorChat id={doctorId} />;
+  return <Chat doctorId={doctorId} />;
 }

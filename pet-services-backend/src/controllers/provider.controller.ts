@@ -32,6 +32,15 @@ const publicFields = {
   hours: true,
   imageUrl: true,
   features: true,
+  lat: true,
+  lng: true,
+  opensAt: true,
+  closesAt: true,
+  is24h: true,
+  specialty: true,
+  experienceYears: true,
+  studentCount: true,
+  createdAt: true,
 };
 
 export const providerController = {

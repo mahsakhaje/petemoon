@@ -3,5 +3,14 @@
 @tailwind utilities;
 
 body {
-  @apply bg-gray-50;
+  font-family: 'Vazirmatn Variable', system-ui, sans-serif;
+  @apply bg-canvas text-ink;
 }
+
+/* Placeholder for providers and articles without a photo. */
+.stripes {
+  background: repeating-linear-gradient(135deg, #e6ebea 0 10px, #eef2f1 10px 20px);
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }

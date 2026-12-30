@@ -1,53 +1,148 @@
+'use client';
+
+import { useState } from 'react';
 import Link from 'next/link';
-import ParkList from '@/components/ParkList';
-import HomeProviders from '@/components/HomeProviders';
+import { Bell, ChevronDown, ChevronLeft, MapPin, Search, Stethoscope } from 'lucide-react';
+import { Overview, Park, Provider, routes, toman } from '@/lib/api';
+import { useApi, useToken } from '@/lib/hooks';
+import { AREAS, byDistance, distanceText, setArea, useArea } from '@/lib/location';
+import { openBadge } from '@/lib/format';
+import { card, Heartbutton, Loading, Photo, RatingLine, SectionTitle, Sheet } from '@/components/ui';
 
 export default function Home() {
+  const token = useToken();
+  const me = useApi<Overview>(token ? '/users/me/overview' : null);
+  const providers = useApi<{ data: Provider[] }>('/providers?limit=100');
+  const parks = useApi<{ data: Park[] }>('/parks');
+  const area = useArea();
+  const [picking, setPicking] = useState(false);
+
+  const user = token ? me.data?.user : undefined;
+  const name = user && user.name !== user.phone ? user.name.split(' ')[0] : '';
+  const soon = token && me.data?.reminders.some((r) => new Date(r.dueAt).getTime() - Date.now() < 7 * 86_400_000);
+  const all = byDistance(area, providers.data?.data ?? []);
+  const of = (type: Provider['type']) => all.filter((p) => p.type === type);
+  const park = byDistance(area, parks.data?.data ?? [])[0];
+  const boarding = of('BOARDING')[0];
+
+  function locate() {
+    navigator.geolocation?.getCurrentPosition((pos) => {
+      setArea({ name: 'موقعیت من', lat: pos.coords.latitude, lng: pos.coords.longitude });
+      setPicking(false);
+    });
+  }
+
+  const carousel = (type: 'CLINIC' | 'SHOP', title: string) => (
+    <section>
+      <div className="px-6"><SectionTitle href={`/search?type=${type}`}>{title}</SectionTitle></div>
+      <div className="flex gap-4 overflow-x-auto no-scrollbar px-6 pb-3">
+        {of(type).slice(0, 6).map((p) => {
+          const badge = openBadge(p);
+          return (
+            <Link key={p.id} href={`/${routes[p.type]}/${p.id}`} className={`${card} w-64 shrink-0 p-3`}>
+              <div className="relative">
+                <Photo url={p.imageUrl} className="w-full h-32 rounded-2xl" />
+                <Heartbutton type={routes[p.type]} id={p.id} className="absolute top-2 left-2 w-9 h-9 bg-white !rounded-full" />
+                {badge && <span className={`absolute bottom-2 left-2 rounded-xl px-3 py-1 text-xs font-bold ${badge.tone}`}>{badge.text}</span>}
+              </div>
+              <h3 className="font-bold mt-3 mb-1 truncate">{p.name}</h3>
+              <div className="flex justify-between">
+                <RatingLine rating={p.rating} count={p.reviewCount} />
+                <span className="text-xs text-ink-faint">{distanceText(area, p)}</span>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+
+  const row = (href: string, image: string | null, title: string, line: string, rating: number | null, count: number) => (
+    <Link href={href} className={`${card} p-3 flex items-center gap-4`}>
+      <Photo url={image} className="w-20 h-20 rounded-2xl shrink-0" />
+      <span className="flex-1 min-w-0">
+        <b className="block truncate">{title}</b>
+        <span className="block text-sm text-ink-faint truncate">{line}</span>
+        <RatingLine rating={rating} count={count} />
+      </span>
+      <ChevronLeft className="text-ink-faint shrink-0" />
+    </Link>
+  );
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-gradient-to-br from-navy-700 to-navy-900 text-white px-6 pt-8 pb-6">
-        <h1 className="text-2xl font-bold mb-2">سلام! 🐕🐈</h1>
-        <p className="text-navy-100">امروز چه کمکی می‌تونم بهتون بکنم؟</p>
-      </div>
-
-      {/* Search Bar */}
-      <div className="px-6 -mt-6 mb-6">
-        <div className="bg-white rounded-xl shadow-lg p-4 flex items-center">
-          <svg className="w-5 h-5 text-gray-400 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-          <input
-            type="text"
-            placeholder="جستجو در پارک‌ها، کلینیک‌ها و..."
-            className="flex-1 outline-none text-gray-700"
-          />
+    <div>
+      <header className="sticky top-0 z-20 bg-brand-500 text-white rounded-b-[2rem] px-6 pt-5 pb-6">
+        <div className="flex items-center gap-3 mb-5">
+          <Link href="/profile" aria-label="پروفایل" className="w-12 h-12 rounded-full border-2 border-white bg-brand-600 flex items-center justify-center font-bold">
+            {name.charAt(0) || '🐾'}
+          </Link>
+          <div className="flex-1">
+            <p className="text-brand-100 text-sm">سلام {name} 👋</p>
+            <button type="button" onClick={() => setPicking(true)} className="flex items-center gap-1 font-bold">
+              <MapPin size={17} /> {area.name} <ChevronDown size={17} />
+            </button>
+          </div>
+          <Link href="/profile/reminders" aria-label="یادآورها" className="relative w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
+            <Bell />
+            {soon && <span className="absolute top-2.5 left-3 w-2.5 h-2.5 rounded-full bg-coral-500" />}
+          </Link>
         </div>
-      </div>
-
-      {/* Online Visit */}
-      <section className="px-6 mb-8">
-        <Link href="/online-visit" className="block bg-orange-500 text-white rounded-xl p-5 hover:bg-orange-600">
-          <h2 className="text-lg font-bold mb-1">ویزیت آنلاین</h2>
-          <p className="text-sm text-orange-50">پزشک را انتخاب کنید و گفت‌وگو را شروع کنید</p>
-          <span className="inline-block mt-3 bg-white text-orange-600 rounded-lg px-4 py-2 text-sm font-medium">
-            شروع گفت‌وگو
-          </span>
+        <Link href="/search" className="flex items-center gap-3 bg-white text-ink-faint rounded-2xl px-4 py-4 shadow-card">
+          <Search /> جستجوی کلینیک، پت‌شاپ، مربی…
         </Link>
-      </section>
+      </header>
 
-      <HomeProviders type="CLINIC" title="کلینیک‌های دامپزشکی" />
-      <HomeProviders type="SHOP" title="پت‌شاپ‌ها" />
-      <HomeProviders type="BOARDING" title="پانسیون‌ها" />
-      <HomeProviders type="TRAINER" title="مربی‌ها" />
-
-      <section className="px-6 mb-8">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-gray-800">پارک‌های پت‌فرندلی</h2>
-          <Link href="/park" className="text-orange-500 text-sm font-medium">مشاهده همه</Link>
+      <div className="py-5 space-y-7">
+        <div className="mx-6 relative overflow-hidden rounded-3xl bg-gradient-to-l from-brand-600 to-brand-500 text-white p-6">
+          <h2 className="text-xl font-bold mb-2">ویزیت آنلاین دامپزشک</h2>
+          <p className="text-brand-100 text-sm max-w-[13rem] mb-4">پاسخ به سوالات سلامت حیوان شما</p>
+          <Link href="/questions" className="relative z-10 inline-block bg-white text-brand-600 rounded-2xl px-5 py-2.5 font-bold text-sm">شروع گفتگو</Link>
+          <Stethoscope size={120} className="absolute -bottom-6 left-2 text-white/20" />
         </div>
-        <ParkList limit={2} />
-      </section>
+
+        {!providers.data ? (
+          <Loading error={providers.error} />
+        ) : (
+          <>
+            {carousel('CLINIC', 'کلینیک‌های نزدیک')}
+
+            <section className="px-6 space-y-3">
+              <SectionTitle href="/search?type=place">پارک و پانسیون</SectionTitle>
+              {park && row(`/park/${park.id}`, park.imageUrl, park.name, park.features.slice(0, 3).join(' · '), park.rating, park.reviewCount)}
+              {boarding && row(`/boarding/${boarding.id}`, boarding.imageUrl, boarding.name,
+                [boarding.features[0], boarding.services[0] && `هر شب ${toman(boarding.services[0].price)}`].filter(Boolean).join(' · '),
+                boarding.rating, boarding.reviewCount)}
+            </section>
+
+            <section>
+              <div className="px-6"><SectionTitle href="/search?type=TRAINER">مربیان سگ و گربه</SectionTitle></div>
+              <div className="flex gap-4 overflow-x-auto no-scrollbar px-6 pb-3">
+                {of('TRAINER').map((p) => (
+                  <Link key={p.id} href={`/trainer/${p.id}`} className={`${card} w-44 shrink-0 p-4 flex flex-col items-center text-center`}>
+                    <Photo url={p.imageUrl} round className="w-20 h-20 mb-3" />
+                    <b className="truncate max-w-full">{p.name}</b>
+                    <span className="text-xs text-ink-faint mb-2 truncate max-w-full">{p.specialty}</span>
+                    <RatingLine rating={p.rating} />
+                  </Link>
+                ))}
+              </div>
+            </section>
+
+            {carousel('SHOP', 'پت‌شاپ‌ها')}
+          </>
+        )}
+      </div>
+
+      {picking && (
+        <Sheet title="محله‌ی شما" onClose={() => setPicking(false)}>
+          <button type="button" onClick={locate} className="w-full text-right font-bold text-brand-600 py-2">استفاده از موقعیت من</button>
+          {AREAS.map((a) => (
+            <button key={a.name} type="button" onClick={() => { setArea(a); setPicking(false); }} className="w-full text-right py-2 border-t border-gray-100">
+              {a.name}
+            </button>
+          ))}
+        </Sheet>
+      )}
     </div>
   );
 }

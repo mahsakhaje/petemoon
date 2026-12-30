@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 export interface Field {
   key: string;
   label: string;
-  type?: 'textarea' | 'list' | 'checkbox' | 'select';
+  type?: 'textarea' | 'list' | 'checkbox' | 'select' | 'number';
   required?: boolean;
   options?: { value: string; label: string }[];
 }
@@ -19,15 +19,20 @@ interface Props {
   title: string;
   listPath: string;
   savePath: string;
+  /** Base path for editing a row; defaults to savePath. */
+  updatePath?: string;
   fields: Field[];
   titleKey: string;
+  canDelete?: boolean;
+  /** Picks the rows out of the response; defaults to its `data` array. */
+  select?: (body: any) => Row[];
 }
 
-export function ContentManager({ title, listPath, savePath, fields, titleKey }: Props) {
+export function ContentManager({ title, listPath, savePath, updatePath = savePath, fields, titleKey, canDelete = true, select = (body) => body.data }: Props) {
   const client = useQueryClient();
   const { data, isError } = useQuery({
     queryKey: [listPath],
-    queryFn: async () => (await api.get<{ data: Row[] }>(listPath)).data.data,
+    queryFn: async () => select((await api.get(listPath)).data),
   });
   const [editing, setEditing] = useState<Record<string, any> | null>(null);
   const done = () => {
@@ -43,10 +48,11 @@ export function ContentManager({ title, listPath, savePath, fields, titleKey }: 
             return [f.key, String(value ?? '').split('\n').map((v) => v.trim()).filter(Boolean)];
           }
           if (f.type === 'checkbox') return [f.key, value ?? true];
+          if (f.type === 'number') return [f.key, value === '' || value === undefined || value === null ? null : Number(value)];
           return [f.key, value ?? ''];
         })
       );
-      return values.id ? api.patch(`${savePath}/${values.id}`, body) : api.post(savePath, body);
+      return values.id ? api.patch(`${updatePath}/${values.id}`, body) : api.post(savePath, body);
     },
     onSuccess: done,
   });
@@ -87,7 +93,7 @@ export function ContentManager({ title, listPath, savePath, fields, titleKey }: 
               ) : f.type === 'textarea' || f.type === 'list' ? (
                 <textarea className={input} rows={f.type === 'list' ? 3 : 6} required={f.required} value={editing[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} />
               ) : (
-                <input className={input} required={f.required} value={editing[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} />
+                <input className={input} type={f.type === 'number' ? 'number' : 'text'} step="any" required={f.required} value={editing[f.key] ?? ''} onChange={(e) => set(f.key, e.target.value)} />
               )}
             </label>
           ))}
@@ -108,11 +114,13 @@ export function ContentManager({ title, listPath, savePath, fields, titleKey }: 
                 <span>
                   {row[titleKey]}
                   {row.isPublished === false && <span className="mr-2 text-xs text-neutral-500">(پیش‌نویس)</span>}
+                  {row.isActive === false && <span className="mr-2 text-xs text-neutral-500">(غیرفعال)</span>}
+                  {typeof row.views === 'number' && <span className="mr-2 text-xs text-neutral-500">{row.views.toLocaleString('fa-IR')} بازدید</span>}
                   {row.provider && <span className="mr-2 text-xs text-neutral-500">{row.provider.name}</span>}
                 </span>
                 <span className="flex gap-2">
                   <Button size="sm" variant="secondary" onClick={() => { save.reset(); edit(row); }}>ویرایش</Button>
-                  <Button size="sm" variant="ghost" onClick={() => window.confirm(`«${row[titleKey]}» حذف شود؟`) && remove.mutate(row.id)}>حذف</Button>
+                  {canDelete && <Button size="sm" variant="ghost" onClick={() => window.confirm(`«${row[titleKey]}» حذف شود؟`) && remove.mutate(row.id)}>حذف</Button>}
                 </span>
               </li>
             ))}

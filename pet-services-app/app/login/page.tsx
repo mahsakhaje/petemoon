@@ -34,21 +34,21 @@ export default function LoginPage() {
     }
   }
 
-  const field = 'w-full border border-gray-200 rounded-xl px-4 py-3';
+  const field = 'w-full bg-white border border-gray-100 rounded-2xl px-4 py-3 outline-brand-500';
 
   return (
     <form onSubmit={submit} className="px-6 py-16 space-y-3">
-      <h1 className="text-xl font-bold text-gray-800">ورود / ثبت‌نام</h1>
+      <h1 className="text-2xl font-bold">ورود / ثبت‌نام</h1>
       <input className={field} dir="ltr" inputMode="numeric" placeholder="09xxxxxxxxx" aria-label="شماره موبایل"
         value={phone} disabled={sent} onChange={(e) => setPhone(e.target.value)} />
       {sent && (
         <input className={field} dir="ltr" inputMode="numeric" placeholder="کد ۶ رقمی" aria-label="کد تأیید"
           value={code} onChange={(e) => setCode(e.target.value)} />
       )}
-      <button disabled={busy} className="w-full bg-orange-500 text-white rounded-xl py-3 font-medium disabled:opacity-50">
+      <button disabled={busy} className="w-full bg-brand-500 text-white rounded-2xl py-4 font-bold disabled:opacity-50">
         {sent ? 'ورود' : 'دریافت کد'}
       </button>
-      <p role="alert" className="text-sm text-red-600">{error}</p>
+      <p role="alert" className="text-sm text-coral-700">{error}</p>
     </form>
   );
 }

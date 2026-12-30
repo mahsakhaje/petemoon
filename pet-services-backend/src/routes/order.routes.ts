@@ -5,7 +5,7 @@ import { authenticate, requireRole } from '../middleware/auth.middleware';
 
 const router = Router();
 
-router.use(authenticate, requireRole('user'));
+router.use(authenticate, requireRole('user', 'admin'));
 
 router.post('/', asyncHandler(orderController.create));
 router.get('/me', asyncHandler(orderController.myOrders));

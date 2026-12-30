@@ -1,13 +1,25 @@
 import { Router } from 'express';
 import { asyncHandler } from '../lib/async-handler';
+import { meController } from '../controllers/me.controller';
 import { userController } from '../controllers/user.controller';
 import { authenticate, requireRole } from '../middleware/auth.middleware';
 
 const router = Router();
 
-router.use(authenticate, requireRole('user'));
+router.use(authenticate, requireRole('user', 'admin'));
 
 router.get('/me', asyncHandler(userController.getMe));
 router.patch('/me', asyncHandler(userController.updateMe));
+router.get('/me/overview', asyncHandler(meController.overview));
+router.post('/me/pets', asyncHandler(meController.addPet));
+router.delete('/me/pets/:id', asyncHandler(meController.removePet));
+router.post('/me/reminders', asyncHandler(meController.addReminder));
+router.patch('/me/reminders/:id/done', asyncHandler(meController.finishReminder));
+router.get('/me/weights', asyncHandler(meController.weights));
+router.post('/me/weights', asyncHandler(meController.addWeight));
+router.get('/me/reviews', asyncHandler(meController.reviews));
+router.get('/me/conversations', asyncHandler(meController.conversations));
+router.get('/me/conversations/:doctorId', asyncHandler(meController.messages));
+router.post('/me/conversations/:doctorId', asyncHandler(meController.send));
 
 export default router;

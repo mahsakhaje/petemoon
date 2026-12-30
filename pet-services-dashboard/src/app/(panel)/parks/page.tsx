@@ -12,6 +12,8 @@ export default function Page() {
         { key: 'contactPhone', label: 'تلفن' },
         { key: 'hours', label: 'ساعت کار' },
         { key: 'features', label: 'امکانات (هر مورد در یک خط)', type: 'list' },
+        { key: 'lat', label: 'عرض جغرافیایی (مثلاً 35.757)', type: 'number' },
+        { key: 'lng', label: 'طول جغرافیایی (مثلاً 51.41)', type: 'number' },
         { key: 'imageUrl', label: 'آدرس تصویر (اختیاری)' },
       ]}
     />
