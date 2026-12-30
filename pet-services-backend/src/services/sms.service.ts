@@ -1,11 +1,15 @@
 interface SmsProvider {
-  sendOtp(phone: string, code: string): Promise<void>;
+  sendOtp(phone: string, code: string, webDomain?: string): Promise<void>;
   send(phone: string, message: string): Promise<void>;
 }
 
+// The last line lets Chrome on Android fill in the code by itself, on that website only (WebOTP).
+const otpMessage = (code: string, webDomain?: string) =>
+  `کد تأیید پت‌مون: ${code}` + (webDomain ? `\n\n@${webDomain} #${code}` : '');
+
 class MockSmsProvider implements SmsProvider {
-  async sendOtp(phone: string, code: string): Promise<void> {
-    console.log(`[MOCK SMS] To: ${phone} | OTP: ${code}`);
+  async sendOtp(phone: string, code: string, webDomain?: string): Promise<void> {
+    console.log(`[MOCK SMS] To: ${phone} | OTP: ${code}${webDomain ? ` | @${webDomain} #${code}` : ''}`);
   }
 
   async send(phone: string, message: string): Promise<void> {
@@ -25,8 +29,8 @@ class KavehNegarSmsProvider implements SmsProvider {
     }
   }
 
-  sendOtp(phone: string, code: string): Promise<void> {
-    return this.send(phone, `کد تأیید شما: ${code}`);
+  sendOtp(phone: string, code: string, webDomain?: string): Promise<void> {
+    return this.send(phone, otpMessage(code, webDomain));
   }
 
   async send(phone: string, message: string): Promise<void> {

@@ -82,7 +82,7 @@ export const routes: Record<ProviderType, 'clinic' | 'petshop' | 'boarding' | 't
 export const toman = (value: string | number) => `${Number(value).toLocaleString('fa-IR')} تومان`;
 
 export class ApiError extends Error {
-  constructor(public status: number) {
+  constructor(public status: number, public retryAfter?: number) {
     super(`API error ${status}`);
   }
 }
@@ -98,7 +98,10 @@ export async function api<T>(path: string, options: { method?: string; body?: un
     body: options.body ? JSON.stringify(options.body) : undefined,
   });
   if (response.status === 401) setToken(null);
-  if (!response.ok) throw new ApiError(response.status);
+  if (!response.ok) {
+    const problem = (await response.json().catch(() => null)) as { retryAfter?: number } | null;
+    throw new ApiError(response.status, problem?.retryAfter);
+  }
   return response.status === 204 ? (undefined as T) : response.json();
 }
 

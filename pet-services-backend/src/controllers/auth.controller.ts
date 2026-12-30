@@ -4,24 +4,35 @@ import { prisma } from '../lib/prisma';
 import { otpService } from '../services/otp.service';
 import { signToken } from '../lib/jwt';
 import { config } from '../lib/config';
+import { toEnglishDigits } from '../lib/digits';
+
+const digits = z.string().transform(toEnglishDigits);
 
 const phoneSchema = z.object({
-  phone: z.string().regex(/^09[0-9]{9}$/, 'Invalid Iranian phone number'),
+  phone: digits.pipe(z.string().regex(/^09[0-9]{9}$/, 'Invalid Iranian phone number')),
 });
 
 const verifySchema = z.object({
-  phone: z.string(),
-  code: z.string().length(6),
+  phone: digits,
+  code: digits.pipe(z.string().length(6)),
   role: z.enum(['user', 'provider']).default('user'),
   providerType: z.enum(['CLINIC', 'SHOP', 'TRAINER', 'BOARDING']).optional(),
   name: z.string().min(2).optional(),
 });
 
+/** The website asking for the code, only if it is one of ours. */
+function webDomain(req: Request): string | undefined {
+  const origin = req.headers.origin;
+  if (!origin || !Array.isArray(config.corsOrigins) || !config.corsOrigins.includes(origin)) return undefined;
+  return new URL(origin).host;
+}
+
 export const authController = {
   async sendOtp(req: Request, res: Response): Promise<void> {
     const { phone } = phoneSchema.parse(req.body);
-    if (await otpService.sendOtp(phone)) res.json({ message: 'OTP sent' });
-    else res.status(429).json({ message: 'Too many codes requested, try again later' });
+    const { sent, retryAfter } = await otpService.sendOtp(phone, webDomain(req));
+    if (sent) res.json({ message: 'OTP sent', retryAfter });
+    else res.status(429).json({ message: 'Too many codes requested, try again later', retryAfter });
   },
 
   async verifyOtp(req: Request, res: Response): Promise<void> {
