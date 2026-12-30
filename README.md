@@ -5,6 +5,7 @@
 - `pet-services-dashboard`: admin and provider panel (Next.js)
 - `pet-services-mobile`: Android WebView shell (Flutter)
 - [راهنمای استقرار](docs/deploy.md)
+- [محیط‌های توسعه، تست و ریلیز](docs/environments.md)
 
 ## اجرای محلی
 

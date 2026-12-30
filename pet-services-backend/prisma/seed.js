@@ -7,7 +7,8 @@ const prisma = new PrismaClient();
 
 async function main() {
   // Demo data must never reach real users.
-  if (process.env.NODE_ENV === 'production') throw new Error('The demo seed must not run in production');
+  const appEnv = process.env.APP_ENV || (process.env.NODE_ENV === 'production' ? 'production' : 'development');
+  if (appEnv !== 'development' && appEnv !== 'staging') throw new Error('The demo seed must not run in production');
   for (const { services, ...provider } of [...data, ...content.trainers]) {
     await prisma.provider.upsert({
       where: { phone: provider.phone },

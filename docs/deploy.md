@@ -1,5 +1,7 @@
 # راهنمای استقرار
 
+این راهنما برای **ریلیز** (از شاخه‌ی `main`) است. سرور تست: [environments.md](environments.md).
+
 > این مراحل هنوز روی سرور واقعی **امتحان نشده‌اند**. اول روی یک سرور آزمایشی انجامشان دهید.
 
 ## پیش‌نیاز
@@ -21,6 +23,7 @@ git add prisma/migrations && git commit -m "Add initial migration" && git push
 ```
 POSTGRES_PASSWORD=...        # openssl rand -hex 24
 JWT_SECRET=...               # openssl rand -hex 32
+APP_ENV=production
 CORS_ORIGINS=https://app.example.ir,https://panel.example.ir
 KAVENEGAR_API_KEY=...
 KAVENEGAR_SENDER=...

@@ -21,12 +21,15 @@ services:
       TRUST_PROXY: 1
       PORT: 3001
       NODE_ENV: production
-      SMS_PROVIDER: kavenegar
-      KAVENEGAR_API_KEY: ${KAVENEGAR_API_KEY:?set KAVENEGAR_API_KEY}
-      KAVENEGAR_SENDER: ${KAVENEGAR_SENDER}
+      # Unset means the real release. The test server sets these in its own env file.
+      APP_ENV: ${APP_ENV:-production}
+      SMS_PROVIDER: ${SMS_PROVIDER:-kavenegar}
+      KAVENEGAR_API_KEY: ${KAVENEGAR_API_KEY:-}
+      KAVENEGAR_SENDER: ${KAVENEGAR_SENDER:-}
+      SMS_NOTIFICATIONS: ${SMS_NOTIFICATIONS:-on}
     ports:
       # Only the reverse proxy on this machine reaches the API.
-      - '127.0.0.1:3001:3001'
+      - '127.0.0.1:${API_PORT:-3001}:3001'
     command: >
       sh -c "npx prisma migrate deploy && node dist/index.js"
 
