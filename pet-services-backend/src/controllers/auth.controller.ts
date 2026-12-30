@@ -34,14 +34,14 @@ export const authController = {
     }
 
     if (role === 'provider') {
-      if (!providerType) {
-        res.status(400).json({ message: 'providerType is required for providers' });
-        return;
-      }
-
       let provider = await prisma.provider.findUnique({ where: { phone } });
 
       if (!provider) {
+        // Signing in needs no type; only a new account does.
+        if (!providerType) {
+          res.status(404).json({ message: 'This number is not registered as a provider' });
+          return;
+        }
         provider = await prisma.provider.create({
           data: { phone, name: name ?? phone, type: providerType },
         });

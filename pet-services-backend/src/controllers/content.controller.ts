@@ -38,11 +38,12 @@ const doctorSchema = z.object({
   providerId: z.string().uuid(),
   name: required(100),
   specialty: optional(100),
+  isActive: z.boolean().optional(),
 });
 
 const publishedOnly = { isPublished: true };
 const doctorInclude = { provider: { select: { id: true, name: true } } };
-const visibleClinic = { provider: { isApproved: true, isActive: true } };
+const visibleClinic = { isActive: true, provider: { isApproved: true, isActive: true } };
 
 export const contentController = {
   async articles(_req: AuthRequest, res: Response): Promise<void> {

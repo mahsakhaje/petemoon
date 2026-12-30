@@ -4,6 +4,7 @@ import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import api from '@/lib/api';
 import { useAuthStore } from '@/store/auth.store';
+import { typeLabels } from '@/lib/provider';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -13,6 +14,9 @@ export default function LoginPage() {
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [mode, setMode] = useState<'provider' | 'register' | 'admin'>('provider');
+  const [name, setName] = useState('');
+  const [providerType, setProviderType] = useState('');
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -23,16 +27,34 @@ export default function LoginPage() {
         await api.post('/auth/send-otp', { phone });
         setSent(true);
       } else {
-        const { data } = await api.post('/auth/verify-otp', { phone, code });
-        if (!data.user?.isAdmin) {
-          setError('این شماره دسترسی ادمین ندارد.');
-          return;
+        const { data } = await api.post('/auth/verify-otp', {
+          phone,
+          code,
+          ...(mode === 'admin' ? {} : { role: 'provider' }),
+          ...(mode === 'register' ? { providerType, name } : {}),
+        });
+        if (mode === 'admin') {
+          if (!data.user?.isAdmin) {
+            setError('این شماره دسترسی ادمین ندارد.');
+            return;
+          }
+          setAuth(data.token, { ...data.user, role: 'admin' });
+          router.replace('/dashboard');
+        } else {
+          setAuth(data.token, { ...data.provider, phone, role: 'provider' });
+          router.replace('/provider');
         }
-        setAuth(data.token, data.user);
-        router.replace('/dashboard');
       }
-    } catch {
-      setError(sent ? 'کد نادرست یا منقضی است.' : 'ارسال کد انجام نشد.');
+    } catch (e: any) {
+      if (e?.response?.status === 404) {
+        // The code was used up, so registering needs a new one.
+        setMode('register');
+        setSent(false);
+        setCode('');
+        setError('این شماره هنوز ثبت‌نام نکرده است. نام و نوع مرکز را وارد کنید و کد تازه بگیرید.');
+      } else {
+        setError(sent ? 'کد نادرست یا منقضی است.' : 'ارسال کد انجام نشد. شماره را بررسی کنید.');
+      }
     } finally {
       setBusy(false);
     }
@@ -42,8 +64,20 @@ export default function LoginPage() {
 
   return (
     <main className="mx-auto mt-24 max-w-xs px-4">
-      <h1 className="mb-4 text-xl font-bold">ورود ادمین</h1>
+      <h1 className="mb-4 text-xl font-bold">
+        {mode === 'admin' ? 'ورود ادمین' : mode === 'register' ? 'ثبت‌نام مرکز' : 'ورود ارائه‌دهنده'}
+      </h1>
       <form onSubmit={submit} className="space-y-3">
+        {mode === 'register' && (
+          <>
+            <input className={input} required minLength={2} placeholder="نام مرکز یا مربی" aria-label="نام مرکز"
+              value={name} onChange={(e) => setName(e.target.value)} />
+            <select className={input} required aria-label="نوع مرکز" value={providerType} onChange={(e) => setProviderType(e.target.value)}>
+              <option value="">نوع مرکز</option>
+              {Object.entries(typeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </>
+        )}
         <input className={input} inputMode="numeric" dir="ltr" placeholder="09xxxxxxxxx" aria-label="شماره موبایل"
           value={phone} disabled={sent} onChange={(e) => setPhone(e.target.value)} />
         {sent && (
@@ -55,6 +89,15 @@ export default function LoginPage() {
         </button>
         <p role="alert" className="text-sm text-danger">{error}</p>
       </form>
+      <div className="mt-4 flex flex-col items-start gap-2 text-sm text-accent-600">
+        {([['provider', 'ورود ارائه‌دهنده'], ['register', 'ثبت‌نام مرکز تازه'], ['admin', 'ورود ادمین']] as const)
+          .filter(([value]) => value !== mode)
+          .map(([value, label]) => (
+            <button key={value} type="button" onClick={() => { setMode(value); setSent(false); setCode(''); setError(''); }}>
+              {label}
+            </button>
+          ))}
+      </div>
     </main>
   );
 }

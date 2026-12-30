@@ -17,6 +17,7 @@ export default function Page() {
         { key: 'providerId', label: 'کلینیک', type: 'select', required: true, options: data?.map((c) => ({ value: c.id, label: c.name })) },
         { key: 'name', label: 'نام پزشک', required: true },
         { key: 'specialty', label: 'تخصص' },
+        { key: 'isActive', label: 'فعال (در اپ نمایش داده شود)', type: 'checkbox' },
       ]}
     />
   );

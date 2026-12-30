@@ -81,6 +81,11 @@ model Provider {
   specialty       String?
   experienceYears Int?
   studentCount    Int?
+  // Places available at once (boarding rooms, or appointments at the same time). Empty means no set limit.
+  capacity        Int?
+  // Weekly days off (0 = Sunday ... 6 = Saturday) and single closed dates (YYYY-MM-DD, Tehran).
+  closedWeekdays  Int[]        @default([])
+  closedDates     String[]     @default([])
   isApproved  Boolean      @default(false)
   isActive    Boolean      @default(true)
   createdAt   DateTime     @default(now())
@@ -200,6 +205,7 @@ model Doctor {
   providerId String
   name       String
   specialty  String?
+  isActive   Boolean  @default(true)
   createdAt  DateTime @default(now())
 
   provider      Provider       @relation(fields: [providerId], references: [id], onDelete: Cascade)

@@ -125,7 +125,7 @@ export const meController = {
     const { text } = messageSchema.parse(req.body);
     const { doctorId } = req.params;
     const doctor = await prisma.doctor.findFirst({
-      where: { id: doctorId, provider: { isApproved: true, isActive: true } },
+      where: { id: doctorId, isActive: true, provider: { isApproved: true, isActive: true } },
     });
     if (!doctor) {
       res.status(404).json({ message: 'Doctor not found' });

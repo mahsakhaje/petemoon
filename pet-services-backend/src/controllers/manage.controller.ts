@@ -7,7 +7,7 @@ const text = (max: number) =>
   z.string().trim().max(max).nullish().transform((v) => (v === '' ? null : v));
 const int = (min: number, max: number) => z.number().int().min(min).max(max).nullish();
 
-const providerSchema = z.object({
+export const providerSchema = z.object({
   name: z.string().trim().min(2).max(100),
   description: text(2000),
   address: text(300),
@@ -23,9 +23,12 @@ const providerSchema = z.object({
   specialty: text(100),
   experienceYears: int(0, 80),
   studentCount: int(0, 1000000),
+  capacity: int(1, 1000),
+  closedWeekdays: z.array(z.number().int().min(0).max(6)).max(7),
+  closedDates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).max(366),
 });
 
-const serviceSchema = z.object({
+export const serviceSchema = z.object({
   name: z.string().trim().min(2).max(100),
   description: text(500),
   price: z.number().positive(),

@@ -1,14 +1,7 @@
 import { Response } from 'express';
-import { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import { AuthRequest } from '../middleware/auth.middleware';
-
-const serviceSchema = z.object({
-  name: z.string().min(2),
-  description: z.string().optional(),
-  price: z.number().positive(),
-  duration: z.number().int().positive().optional(),
-});
+import { serviceSchema } from './manage.controller';
 
 export const serviceController = {
   async list(req: AuthRequest, res: Response): Promise<void> {
@@ -55,7 +48,7 @@ export const serviceController = {
   async create(req: AuthRequest, res: Response): Promise<void> {
     const data = serviceSchema.parse(req.body);
     const service = await prisma.service.create({
-      data: { ...data, providerId: req.user!.id },
+      data: { ...(data as { name: string; price: number }), providerId: req.user!.id },
     });
     res.status(201).json(service);
   },

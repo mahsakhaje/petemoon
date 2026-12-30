@@ -3,16 +3,7 @@ import { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import { withRatings } from '../lib/ratings';
 import { AuthRequest } from '../middleware/auth.middleware';
-
-const updateProfileSchema = z.object({
-  name: z.string().min(2).optional(),
-  description: z.string().optional(),
-  address: z.string().optional(),
-  contactPhone: z.string().max(20).optional(),
-  hours: z.string().max(100).optional(),
-  imageUrl: z.string().url().max(500).optional(),
-  features: z.array(z.string().max(60)).max(30).optional(),
-});
+import { providerSchema } from './manage.controller';
 
 const listSchema = z.object({
   type: z.enum(['CLINIC', 'SHOP', 'TRAINER', 'BOARDING']).optional(),
@@ -78,7 +69,7 @@ export const providerController = {
   async getPublic(req: AuthRequest, res: Response): Promise<void> {
     const provider = await prisma.provider.findFirst({
       where: { id: req.params.id, isApproved: true, isActive: true },
-      select: { ...publicFields, services: { where: { isActive: true } }, doctors: true },
+      select: { ...publicFields, services: { where: { isActive: true } }, doctors: { where: { isActive: true } } },
     });
 
     if (!provider) {
@@ -93,7 +84,7 @@ export const providerController = {
   async getProfile(req: AuthRequest, res: Response): Promise<void> {
     const provider = await prisma.provider.findUnique({
       where: { id: req.user!.id },
-      include: { services: { where: { isActive: true } } },
+      include: { services: { orderBy: { createdAt: 'asc' } } },
     });
 
     if (!provider) {
@@ -105,7 +96,7 @@ export const providerController = {
   },
 
   async updateProfile(req: AuthRequest, res: Response): Promise<void> {
-    const data = updateProfileSchema.parse(req.body);
+    const data = providerSchema.partial().parse(req.body);
     const provider = await prisma.provider.update({
       where: { id: req.user!.id },
       data,
@@ -129,7 +120,7 @@ export const providerController = {
           service: { select: { id: true, name: true, price: true } },
           payment: true,
         },
-        orderBy: { scheduledAt: 'desc' },
+        orderBy: { createdAt: 'desc' },
         skip: (Number(page) - 1) * Number(limit),
         take: Number(limit),
       }),

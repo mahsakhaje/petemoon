@@ -17,7 +17,7 @@ async function targetExists({ targetType, targetId }: z.infer<typeof target>) {
   const visible = { isApproved: true, isActive: true };
   if (targetType === 'PARK') return !!(await prisma.park.findUnique({ where: { id: targetId } }));
   if (targetType === 'DOCTOR') {
-    return !!(await prisma.doctor.findFirst({ where: { id: targetId, provider: visible } }));
+    return !!(await prisma.doctor.findFirst({ where: { id: targetId, isActive: true, provider: visible } }));
   }
   return !!(await prisma.provider.findFirst({ where: { id: targetId, ...visible } }));
 }

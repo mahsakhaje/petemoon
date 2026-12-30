@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import { AuthRequest } from '../middleware/auth.middleware';
+import { isClosedDate, isOutsideHours, nightsOf, tehran } from '../lib/schedule';
 
 const createBookingSchema = z.object({
   serviceId: z.string().uuid(),
@@ -19,7 +20,14 @@ export const bookingController = {
 
     const service = await prisma.service.findFirst({
       where: { id: serviceId, isActive: true, provider: { isApproved: true, isActive: true } },
-      include: { provider: { select: { type: true } } },
+      include: {
+        provider: {
+          select: {
+            type: true, capacity: true, is24h: true, opensAt: true, closesAt: true,
+            closedWeekdays: true, closedDates: true,
+          },
+        },
+      },
     });
 
     if (!service) {
@@ -37,17 +45,45 @@ export const bookingController = {
       return;
     }
 
-    // Boarding has room for several pets, so only the user's own duplicate is rejected there.
+    const start = new Date(scheduledAt);
+    const end = boarding ? new Date(endsAt!) : null;
+    const { provider } = service;
+
+    // For a stay only drop-off and pick-up need the place to be open.
+    const days = end ? [start, end] : [start];
+    if (days.some((d) => isClosedDate(provider, tehran(d).date)) || (!end && isOutsideHours(provider, start))) {
+      res.status(422).json({ message: 'The provider is closed at this time' });
+      return;
+    }
+
+    const active = { in: ['PENDING' as const, 'CONFIRMED' as const] };
+    // Without a set capacity, a service takes one booking per time and boarding only rejects the user's own duplicate.
     const taken = await prisma.booking.findFirst({
       where: {
         serviceId,
-        scheduledAt: new Date(scheduledAt),
-        status: { in: ['PENDING', 'CONFIRMED'] },
-        ...(boarding ? { userId: req.user!.id } : {}),
+        scheduledAt: start,
+        status: active,
+        ...(boarding || provider.capacity ? { userId: req.user!.id } : {}),
       },
     });
+    let full = false;
+    if (!taken && provider.capacity) {
+      if (end) {
+        const stays = await prisma.booking.findMany({
+          where: { providerId: service.providerId, status: active, scheduledAt: { lt: end }, endsAt: { gt: start } },
+          select: { scheduledAt: true, endsAt: true },
+        });
+        const used = stays.map((s) => nightsOf(s.scheduledAt, s.endsAt!));
+        full = nightsOf(start, end).some((night) => used.filter((n) => n.includes(night)).length >= provider.capacity!);
+      } else {
+        const count = await prisma.booking.count({
+          where: { providerId: service.providerId, status: active, scheduledAt: start },
+        });
+        full = count >= provider.capacity;
+      }
+    }
 
-    if (taken) {
+    if (taken || full) {
       res.status(409).json({ message: 'This time is already booked' });
       return;
     }
@@ -57,9 +93,9 @@ export const bookingController = {
         userId: req.user!.id,
         providerId: service.providerId,
         serviceId,
-        scheduledAt: new Date(scheduledAt),
+        scheduledAt: start,
         notes,
-        endsAt: boarding ? new Date(endsAt!) : null,
+        endsAt: end,
         totalAmount: boarding ? Number(service.price) * nights : service.price,
       },
       include: {

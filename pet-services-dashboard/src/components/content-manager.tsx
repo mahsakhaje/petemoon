@@ -31,7 +31,8 @@ interface Props {
 export function ContentManager({ title, listPath, savePath, updatePath = savePath, fields, titleKey, canDelete = true, select = (body) => body.data }: Props) {
   const client = useQueryClient();
   const { data, isError } = useQuery({
-    queryKey: [listPath],
+    // A separate key, because other screens cache the whole response under the same path.
+    queryKey: [listPath, 'rows'],
     queryFn: async () => select((await api.get(listPath)).data),
   });
   const [editing, setEditing] = useState<Record<string, any> | null>(null);
