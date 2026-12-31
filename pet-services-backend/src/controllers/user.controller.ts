@@ -49,6 +49,9 @@ export const userController = {
       prisma.conversation.deleteMany({ where: { userId } }),
       prisma.review.deleteMany({ where: { userId } }),
       prisma.pet.deleteMany({ where: { userId } }),
+      prisma.answer.deleteMany({ where: { userId } }),
+      prisma.question.deleteMany({ where: { userId } }),
+      prisma.contentReport.deleteMany({ where: { userId } }),
       prisma.otpCode.deleteMany({ where: { phone: user!.phone } }),
       prisma.user.update({ where: { id: userId }, data: { phone: `deleted:${userId}`, name: null, deletedAt: new Date() } }),
     ]);

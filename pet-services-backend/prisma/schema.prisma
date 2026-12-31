@@ -50,6 +50,9 @@ model User {
   reviews  Review[]
   pets     Pet[]
   conversations Conversation[]
+  questions     Question[]
+  answers       Answer[]
+  reports       ContentReport[]
 }
 
 model OtpCode {
@@ -98,6 +101,7 @@ model Provider {
   orders   Order[]
   photo    ProviderPhoto?
   records  VisitRecord[]
+  answers  Answer[]
   doctors   Doctor[]
   documents ProviderDocument[]
 
@@ -285,6 +289,8 @@ model Pet {
   name      String
   species   String
   birthDate DateTime?
+  breed     String?
+  sex       String?
   createdAt DateTime @default(now())
 
   user      User           @relation(fields: [userId], references: [id])
@@ -292,6 +298,7 @@ model Pet {
   weights   WeightRecord[]
   bookings  Booking[]
   records   VisitRecord[]
+  entries   HealthEntry[]
 
   @@index([userId])
 }
@@ -393,6 +400,68 @@ model VisitRecord {
   pet      Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
   provider Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
   booking  Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([petId])
+}
+
+// Questions are public. Anyone signed in may answer; a clinic's answer carries its doctor's name.
+model Question {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  body      String
+  species   String
+  isHidden  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers Answer[]
+
+  @@index([createdAt])
+}
+
+model Answer {
+  id         String   @id @default(uuid())
+  questionId String
+  // One of these two is set: a member, or a clinic answering as a vet.
+  userId     String?
+  providerId String?
+  doctorName String?
+  text       String
+  isHidden   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  question Question  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  user     User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider Provider? @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@index([questionId])
+}
+
+model ContentReport {
+  id        String   @id @default(uuid())
+  userId    String
+  targetId  String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, targetId])
+  @@index([targetId])
+}
+
+// What the owner writes down about a pet: the short medical file.
+model HealthEntry {
+  id        String    @id @default(uuid())
+  petId     String
+  kind      String
+  title     String
+  date      DateTime
+  note      String?
+  nextDueAt DateTime?
+  createdAt DateTime  @default(now())
+
+  pet Pet @relation(fields: [petId], references: [id], onDelete: Cascade)
 
   @@index([petId])
 }

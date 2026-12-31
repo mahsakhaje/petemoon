@@ -1,5 +1,7 @@
 'use client';
 
+// ویزیت آنلاین در نسخه‌ی اول غیرفعال است؛ هیچ صفحه‌ای این کامپوننت را نشان نمی‌دهد.
+
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { SendHorizontal } from 'lucide-react';
 import { api, Doctor } from '@/lib/api';

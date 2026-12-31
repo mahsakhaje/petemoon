@@ -44,7 +44,7 @@ export default function ProviderDetail({ id, type, initial }: { id: string; type
   );
   const actions = (
     <Actions name={provider.name} phone={provider.contactPhone} address={provider.address} lat={provider.lat} lng={provider.lng}
-      target={`${route}:${provider.id}`} />
+      target={`${route}:${provider.id}`} directions={type !== 'TRAINER'} />
   );
   const top = (
     <div className="absolute inset-x-4 top-4 flex justify-between">

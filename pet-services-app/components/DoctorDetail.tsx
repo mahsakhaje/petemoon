@@ -23,7 +23,8 @@ export default function DoctorDetail({ id, initial }: { id: string; initial?: Do
         <Reviews targetType="DOCTOR" targetId={doctor.id} onChange={reload} />
       </div>
       <StickyAction>
-        <Link href={`/questions/${doctor.id}`} className={`${primary} block text-center`}>شروع گفتگو</Link>
+        {/* ویزیت آنلاین در نسخه‌ی اول غیرفعال است */}
+        <Link href="/questions" className={`${primary} block text-center`}>پرسش‌های سلامت</Link>
       </StickyAction>
     </div>
   );

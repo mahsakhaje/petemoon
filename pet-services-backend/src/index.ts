@@ -15,6 +15,7 @@ import articleRoutes from './routes/article.routes';
 import parkRoutes from './routes/park.routes';
 import doctorRoutes from './routes/doctor.routes';
 import reviewRoutes from './routes/review.routes';
+import questionRoutes from './routes/question.routes';
 import { startReminders } from './lib/reminders';
 import { errorHandler } from './middleware/error.middleware';
 
@@ -47,6 +48,7 @@ app.use('/api/articles', articleRoutes);
 app.use('/api/parks', parkRoutes);
 app.use('/api/doctors', doctorRoutes);
 app.use('/api/reviews', reviewRoutes);
+app.use('/api/questions', questionRoutes);
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', environment: config.appEnv, timestamp: new Date().toISOString() });

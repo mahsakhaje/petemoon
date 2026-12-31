@@ -1,8 +1,7 @@
-import Emergency from '@/components/Emergency';
-import { pageMeta } from '@/lib/seo';
+import { redirect } from 'next/navigation';
 
-export const metadata = pageMeta('اورژانس دامپزشکی: کلینیک‌های باز', 'نزدیک‌ترین کلینیک دامپزشکی که الان باز است، با تماس مستقیم.', '/emergency');
-
+// اورژانس در نسخه‌ی اول غیرفعال است. برای برگرداندن، همین صفحه components/Emergency را نشان دهد
+// و لینک آن به صفحه‌ی خانه و sitemap اضافه شود.
 export default function Page() {
-  return <Emergency />;
+  redirect('/');
 }

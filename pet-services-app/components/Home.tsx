@@ -2,12 +2,13 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Bell, ChevronDown, ChevronLeft, MapPin, Siren, Search, Stethoscope } from 'lucide-react';
+import { Bell, CalendarClock, ChevronDown, ChevronLeft, Search, MapPin } from 'lucide-react';
 import { Overview, Park, Provider, routes, toman } from '@/lib/api';
 import { useApi, useMounted, useToken } from '@/lib/hooks';
-import { AREAS, byDistance, distanceText, setArea, useArea } from '@/lib/location';
+import { byDistance, distanceText, useArea } from '@/lib/location';
+import LocationSheet from '@/components/LocationSheet';
 import { openBadge } from '@/lib/format';
-import { card, fa, Heartbutton, Loading, Photo, RatingLine, SectionTitle, Sheet } from '@/components/ui';
+import { card, fa, Heartbutton, Loading, Photo, RatingLine, SectionTitle } from '@/components/ui';
 import { DiscountBadge } from '@/components/Price';
 import { bestDiscount, priceOf } from '@/lib/price';
 
@@ -23,17 +24,11 @@ export default function Home({ initialProviders, initialParks }: { initialProvid
   const user = token ? me.data?.user : undefined;
   const name = user && user.name !== user.phone ? user.name.split(' ')[0] : '';
   const soon = token && me.data?.reminders.some((r) => new Date(r.dueAt).getTime() - Date.now() < 7 * 86_400_000);
+  const bookings = token ? me.data?.bookings : undefined;
   const all = byDistance(area, providers.data?.data ?? []);
   const of = (type: Provider['type']) => all.filter((p) => p.type === type);
   const park = byDistance(area, parks.data?.data ?? [])[0];
   const boarding = of('BOARDING')[0];
-
-  function locate() {
-    navigator.geolocation?.getCurrentPosition((pos) => {
-      setArea({ name: 'موقعیت من', lat: pos.coords.latitude, lng: pos.coords.longitude });
-      setPicking(false);
-    });
-  }
 
   const carousel = (type: 'CLINIC' | 'SHOP', title: string) => (
     <section>
@@ -86,6 +81,15 @@ export default function Home({ initialProviders, initialParks }: { initialProvid
               <MapPin size={17} /> {area.name} <ChevronDown size={17} />
             </button>
           </div>
+          {!!bookings && bookings.pending + bookings.confirmed > 0 && (
+            <Link href="/profile/bookings" aria-label={bookings.pending ? `رزروهای من، ${fa(bookings.pending)} در انتظار تأیید` : 'رزروهای من'}
+              className="relative w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
+              <CalendarClock />
+              {bookings.pending > 0 && (
+                <span className="absolute -top-1 -left-1 min-w-5 h-5 px-1 rounded-full bg-amber-400 text-gray-900 text-xs font-bold flex items-center justify-center">{fa(bookings.pending)}</span>
+              )}
+            </Link>
+          )}
           <Link href="/profile/reminders" aria-label="یادآورها" className="relative w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center">
             <Bell />
             {soon && <span className="absolute top-2.5 left-3 w-2.5 h-2.5 rounded-full bg-coral-500" />}
@@ -97,19 +101,7 @@ export default function Home({ initialProviders, initialParks }: { initialProvid
       </header>
 
       <div className="py-5 space-y-7">
-        <Link href="/emergency" className="mx-6 flex items-center gap-3 rounded-2xl bg-coral-50 text-coral-700 px-4 py-3">
-          <Siren />
-          <span className="flex-1"><b className="block text-sm">وضعیت اورژانسی؟</b><span className="text-xs">کلینیک‌های باز نزدیک شما</span></span>
-          <ChevronLeft size={18} />
-        </Link>
-
-        <div className="mx-6 relative overflow-hidden rounded-3xl bg-gradient-to-l from-brand-600 to-brand-500 text-white p-6">
-          <h2 className="text-xl font-bold mb-2">ویزیت آنلاین دامپزشک</h2>
-          <p className="text-brand-100 text-sm max-w-[13rem] mb-4">پاسخ به سوالات سلامت حیوان شما</p>
-          <Link href="/questions" className="relative z-10 inline-block bg-white text-brand-600 rounded-2xl px-5 py-2.5 font-bold text-sm">شروع گفتگو</Link>
-          <Stethoscope size={120} className="absolute -bottom-6 left-2 text-white/20" />
-        </div>
-
+        {/* اورژانس و ویزیت آنلاین در نسخه‌ی اول نمایش داده نمی‌شوند. */}
         {!providers.data ? (
           <Loading error={providers.error} />
         ) : (
@@ -146,16 +138,7 @@ export default function Home({ initialProviders, initialParks }: { initialProvid
         )}
       </div>
 
-      {picking && (
-        <Sheet title="محله‌ی شما" onClose={() => setPicking(false)}>
-          <button type="button" onClick={locate} className="w-full text-right font-bold text-brand-600 py-2">استفاده از موقعیت من</button>
-          {AREAS.map((a) => (
-            <button key={a.name} type="button" onClick={() => { setArea(a); setPicking(false); }} className="w-full text-right py-2 border-t border-gray-100">
-              {a.name}
-            </button>
-          ))}
-        </Sheet>
-      )}
+      {picking && <LocationSheet onClose={() => setPicking(false)} />}
     </div>
   );
 }

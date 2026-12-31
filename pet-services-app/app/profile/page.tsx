@@ -27,6 +27,7 @@ export default function ProfilePage() {
   const [sheet, setSheet] = useState<'pet' | 'name' | null>(null);
   const [value, setValue] = useState('');
   const [species, setSpecies] = useState('DOG');
+  const [breed, setBreed] = useState('');
   const [failed, setFailed] = useState(false);
 
   const data = token ? me.data : undefined;
@@ -38,7 +39,7 @@ export default function ProfilePage() {
     event.preventDefault();
     setFailed(false);
     try {
-      if (sheet === 'pet') await api('/users/me/pets', { method: 'POST', body: { name: value, species } });
+      if (sheet === 'pet') await api('/users/me/pets', { method: 'POST', body: { name: value, species, breed: breed.trim() || null } });
       else await api('/users/me', { method: 'PATCH', body: { name: value } });
       setSheet(null);
       me.reload();
@@ -49,12 +50,13 @@ export default function ProfilePage() {
 
   const open = (kind: 'pet' | 'name') => {
     setValue(kind === 'name' && data ? name : '');
+    setBreed('');
     setFailed(false);
     setSheet(kind);
   };
 
   async function remove() {
-    if (!window.confirm('حساب و اطلاعات حیوانات، نظرها و گفتگوهای شما برای همیشه حذف و رزروهای پیش‌رو لغو می‌شوند. ادامه می‌دهید؟')) return;
+    if (!window.confirm('حساب و اطلاعات حیوانات، نظرها و پرسش‌ها و پاسخ‌های شما برای همیشه حذف و رزروهای پیش‌رو لغو می‌شوند. ادامه می‌دهید؟')) return;
     try {
       await api('/users/me', { method: 'DELETE' });
       setToken(null);
@@ -64,12 +66,12 @@ export default function ProfilePage() {
   }
 
   const menu = [
+    { href: '/profile/bookings', label: 'رزروهای من', Icon: CalendarDays, count: data ? data.bookings.pending + data.bookings.confirmed : undefined, hot: true },
     { href: '/profile/reminders', label: 'یادآورها', Icon: BellRing, count: data?.reminders.length, hot: true },
-    { href: '/profile/health', label: 'وزن و سلامت', Icon: Scale },
+    { href: '/profile/health', label: 'پرونده‌ی سلامت', Icon: Scale },
     { href: '/favorites', label: 'علاقه‌مندی‌ها', Icon: Heart, count: favorites },
     { href: '/profile/reviews', label: 'نظرات من', Icon: MessageSquareText, count: data?.reviewCount },
-    { href: '/questions', label: 'پرسش‌های من', Icon: MessagesSquare },
-    { href: '/profile/bookings', label: 'رزروها', Icon: CalendarDays },
+    { href: '/questions?mine=1', label: 'پرسش‌های من', Icon: MessagesSquare },
   ];
 
   return (
@@ -77,7 +79,7 @@ export default function ProfilePage() {
       <header className="bg-brand-500 text-white rounded-b-[2rem] px-6 pt-6 pb-7">
         <div className="flex justify-between items-center mb-5">
           <h1 className="text-2xl font-bold">پروفایل</h1>
-          {token && <button type="button" onClick={() => setToken(null)} aria-label="خروج"><LogOut /></button>}
+          {token && <button type="button" onClick={() => { if (window.confirm('آیا مطمئنید که می‌خواهید از حساب خارج شوید؟')) setToken(null); }} aria-label="خروج"><LogOut /></button>}
         </div>
         <div className="flex items-center gap-4">
           <span className="w-20 h-20 rounded-full border-4 border-white bg-brand-600 flex items-center justify-center text-2xl font-bold">
@@ -171,6 +173,9 @@ export default function ProfilePage() {
                 <option value="BIRD">پرنده</option>
                 <option value="OTHER">سایر</option>
               </select>
+            )}
+            {sheet === 'pet' && (
+              <input maxLength={60} value={breed} onChange={(e) => setBreed(e.target.value)} aria-label="نژاد" placeholder="نژاد (اختیاری)" className={field} />
             )}
             <button className={primary}>ذخیره</button>
             {failed && <p role="alert" className="text-sm text-coral-700">ذخیره نشد.</p>}

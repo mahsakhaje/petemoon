@@ -5,6 +5,7 @@ import { providerController } from '../controllers/provider.controller';
 import { clinicOnly, panelController } from '../controllers/panel.controller';
 import { documentController } from '../controllers/document.controller';
 import { photoController } from '../controllers/photo.controller';
+import { forumController } from '../controllers/forum.controller';
 import { recordController } from '../controllers/record.controller';
 import { authenticate, requireRole } from '../middleware/auth.middleware';
 
@@ -34,6 +35,7 @@ router.post('/me/photo', own, express.json({ limit: '2mb' }), asyncHandler(photo
 router.delete('/me/photo', own, asyncHandler(photoController.remove));
 router.get('/me/bookings/:id/records', own, clinicOnly, asyncHandler(recordController.forBooking));
 router.post('/me/bookings/:id/records', own, clinicOnly, asyncHandler(recordController.add));
+router.post('/me/questions/:id/answers', own, clinicOnly, asyncHandler(forumController.answerAsVet));
 // Must stay after the /me routes so that "me" is not read as an id.
 router.get('/:id/photo', asyncHandler(photoController.show));
 router.get('/:id/slots', asyncHandler(providerController.slots));

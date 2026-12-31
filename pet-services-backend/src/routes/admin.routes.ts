@@ -5,6 +5,7 @@ import { contentController } from '../controllers/content.controller';
 import { reviewController } from '../controllers/review.controller';
 import { manageController } from '../controllers/manage.controller';
 import { adminController } from '../controllers/admin.controller';
+import { forumController } from '../controllers/forum.controller';
 import { documentController } from '../controllers/document.controller';
 import { authenticate, requireRole } from '../middleware/auth.middleware';
 
@@ -32,6 +33,8 @@ router.patch('/providers/:id', asyncHandler(manageController.updateProvider));
 router.post('/providers/:id/services', asyncHandler(manageController.addService));
 router.patch('/services/:id', asyncHandler(manageController.updateService));
 router.patch('/bookings/:id', asyncHandler(manageController.bookingStatus));
+router.get('/questions', asyncHandler(forumController.adminList));
+router.patch('/questions/:targetId', asyncHandler(forumController.moderate));
 router.get('/conversations', asyncHandler(manageController.conversations));
 router.post('/conversations/:id/reply', asyncHandler(manageController.reply));
 router.get('/stats', asyncHandler(adminController.getStats));

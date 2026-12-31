@@ -99,7 +99,9 @@ export default function LoginPage() {
   const input = 'w-full rounded-lg border border-neutral-300 bg-transparent px-3 py-2';
 
   return (
-    <main className="mx-auto mt-24 max-w-xs px-4">
+    <main className="mx-auto grid min-h-screen max-w-5xl items-center gap-10 px-4 py-10 md:grid-cols-[1.3fr_1fr]">
+      <Intro />
+      <section className="order-first w-full max-w-sm justify-self-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 md:order-none">
       <h1 className="mb-4 text-xl font-bold">
         {mode === 'admin' ? 'ورود ادمین' : mode === 'register' ? 'ثبت‌نام مرکز' : 'ورود ارائه‌دهنده'}
       </h1>
@@ -144,6 +146,55 @@ export default function LoginPage() {
             </button>
           ))}
       </div>
+      </section>
     </main>
+  );
+}
+
+const audiences = [
+  ['🩺 کلینیک دامپزشکی', 'خدمات و پزشکان، رزرو نوبت، پرونده‌ی واکسن و ویزیت، پاسخ به پرسش‌ها با نشان متخصص'],
+  ['🎓 مربی', 'دوره‌ها و قیمت‌ها، درخواست‌های آموزش و تقویم'],
+  ['🏠 پانسیون', 'قیمت هر شب، ظرفیت روزانه و روزهای تعطیل'],
+];
+
+const steps = [
+  ['ثبت‌نام', 'با شماره موبایل، نام و نوع مرکز'],
+  ['مدارک', 'بارگذاری مجوز در «پروفایل مرکز»'],
+  ['خدمات', 'قیمت، تخفیف، ساعت کاری و عکس'],
+  ['تأیید', 'پس از بررسی پت‌مون در اپ دیده می‌شوید'],
+  ['رزرو', 'درخواست‌ها را تأیید یا رد کنید'],
+];
+
+function Intro() {
+  return (
+    <div className="space-y-6">
+      <div>
+        <p className="text-lg font-bold text-accent-600">پت‌مون</p>
+        <h2 className="text-2xl font-bold leading-10">صاحبان حیوانات نزدیک شما، اینجا رزرو می‌کنند</h2>
+        <p className="mt-2 text-sm leading-7 text-neutral-500">
+          پت‌مون مراکز را به ترتیب فاصله به صاحبان حیوانات نشان می‌دهد. این پنل برای مدیریت مرکز شماست.
+        </p>
+      </div>
+      <ul className="space-y-2">
+        {audiences.map(([title, text]) => (
+          <li key={title} className="rounded-xl bg-[var(--surface-raised)] p-3 text-sm">
+            <b className="block">{title}</b>
+            <span className="text-neutral-500">{text}</span>
+          </li>
+        ))}
+      </ul>
+      <div>
+        <h3 className="mb-2 font-bold">مراحل کار</h3>
+        <ol className="space-y-2">
+          {steps.map(([title, text], i) => (
+            <li key={title} className="flex items-center gap-3 text-sm">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-600 text-white">{(i + 1).toLocaleString('fa-IR')}</span>
+              <span><b>{title}:</b> {text}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <p className="text-sm text-neutral-500">در نسخه‌ی اول پرداخت آنلاین نداریم و مشتری حضوری به خود شما پرداخت می‌کند.</p>
+    </div>
   );
 }

@@ -143,8 +143,33 @@ export function setToken(token: string | null) {
 }
 
 export interface Overview {
+  bookings: { pending: number; confirmed: number };
   user: { name: string; phone: string; createdAt: string };
-  pets: { id: string; name: string; species: 'DOG' | 'CAT' | 'BIRD' | 'OTHER' }[];
+  pets: { id: string; name: string; species: 'DOG' | 'CAT' | 'BIRD' | 'OTHER'; breed: string | null; sex: 'MALE' | 'FEMALE' | null; birthDate: string | null }[];
   reminders: { id: string; title: string; dueAt: string; pet: { name: string } }[];
   reviewCount: number;
 }
+
+export const speciesLabels: Record<string, string> = { DOG: 'سگ', CAT: 'گربه', BIRD: 'پرنده', OTHER: 'سایر' };
+
+export interface QuestionSummary {
+  id: string;
+  title: string;
+  body: string;
+  species: string;
+  author: string;
+  createdAt: string;
+  answerCount: number;
+  hasExpert: boolean;
+}
+
+export interface Answer {
+  id: string;
+  text: string;
+  author: string;
+  expert: boolean;
+  clinic: { id: string; name: string } | null;
+  createdAt: string;
+}
+
+export type QuestionFull = Omit<QuestionSummary, 'answerCount' | 'hasExpert'> & { answers: Answer[] };

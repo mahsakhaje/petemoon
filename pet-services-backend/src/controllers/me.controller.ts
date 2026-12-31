@@ -7,13 +7,23 @@ const petSchema = z.object({
   name: z.string().trim().min(1).max(40),
   species: z.enum(['DOG', 'CAT', 'BIRD', 'OTHER']),
   birthDate: z.string().datetime().nullish(),
+  breed: z.string().trim().max(60).nullish(),
+  sex: z.enum(['MALE', 'FEMALE']).nullish(),
+});
+const entrySchema = z.object({
+  petId: z.string().uuid(),
+  kind: z.enum(['VACCINE', 'DEWORM', 'CHECKUP', 'SURGERY', 'MEDICATION', 'ALLERGY', 'OTHER']),
+  title: z.string().trim().min(2).max(100),
+  date: z.string().datetime(),
+  note: z.string().trim().max(1000).nullish(),
+  nextDueAt: z.string().datetime().nullish(),
 });
 const reminderSchema = z.object({
   petId: z.string().uuid(),
   title: z.string().trim().min(2).max(100),
   dueAt: z.string().datetime(),
 });
-const weightSchema = z.object({ petId: z.string().uuid(), kg: z.number().positive().max(200) });
+const weightSchema = z.object({ petId: z.string().uuid(), kg: z.number().positive().max(200), recordedAt: z.string().datetime().optional() });
 const messageSchema = z.object({ text: z.string().trim().min(1).max(2000) });
 
 const ownPet = (req: AuthRequest, petId: string) =>
@@ -25,7 +35,7 @@ export const meController = {
   // Everything the profile and home screens need about the signed-in user.
   async overview(req: AuthRequest, res: Response): Promise<void> {
     const userId = req.user!.id;
-    const [user, pets, reminders, reviews] = await Promise.all([
+    const [user, pets, reminders, reviews, openBookings] = await Promise.all([
       prisma.user.findUnique({ where: { id: userId }, select: { name: true, phone: true, createdAt: true } }),
       prisma.pet.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
       prisma.reminder.findMany({
@@ -34,12 +44,19 @@ export const meController = {
         orderBy: { dueAt: 'asc' },
       }),
       prisma.review.count({ where: { userId } }),
+      // Waiting for an answer, or confirmed and still ahead.
+      prisma.booking.groupBy({
+        by: ['status'],
+        where: { userId, status: { in: ['PENDING', 'CONFIRMED'] }, scheduledAt: { gt: new Date() } },
+        _count: { _all: true },
+      }),
     ]);
     if (!user) {
       res.status(404).json({ message: 'User not found' });
       return;
     }
-    res.json({ user, pets, reminders, reviewCount: reviews });
+    const count = (status: string) => openBookings.find((b) => b.status === status)?._count._all ?? 0;
+    res.json({ user, pets, reminders, reviewCount: reviews, bookings: { pending: count('PENDING'), confirmed: count('CONFIRMED') } });
   },
 
   async addPet(req: AuthRequest, res: Response): Promise<void> {
@@ -48,6 +65,33 @@ export const meController = {
   },
   async removePet(req: AuthRequest, res: Response): Promise<void> {
     const { count } = await prisma.pet.deleteMany({ where: { id: req.params.id, userId: req.user!.id } });
+    res.status(count ? 204 : 404).end();
+  },
+
+  async updatePet(req: AuthRequest, res: Response): Promise<void> {
+    const data = petSchema.partial().parse(req.body);
+    const { count } = await prisma.pet.updateMany({ where: { id: req.params.id, userId: req.user!.id }, data });
+    res.status(count ? 204 : 404).end();
+  },
+
+  async entries(req: AuthRequest, res: Response): Promise<void> {
+    res.json({ data: await prisma.healthEntry.findMany({ where: { pet: { userId: req.user!.id } }, orderBy: { date: 'desc' } }) });
+  },
+  async addEntry(req: AuthRequest, res: Response): Promise<void> {
+    const data = entrySchema.parse(req.body);
+    if (!(await ownPet(req, data.petId))) {
+      res.status(404).json({ message: 'Pet not found' });
+      return;
+    }
+    const entry = await prisma.healthEntry.create({ data: data as Required<typeof data> });
+    // A next date in the future becomes a reminder.
+    if (data.nextDueAt && new Date(data.nextDueAt) > new Date()) {
+      await prisma.reminder.create({ data: { petId: data.petId, title: `نوبت بعدی: ${data.title}`.slice(0, 100), dueAt: data.nextDueAt } });
+    }
+    res.status(201).json(entry);
+  },
+  async removeEntry(req: AuthRequest, res: Response): Promise<void> {
+    const { count } = await prisma.healthEntry.deleteMany({ where: { id: req.params.id, pet: { userId: req.user!.id } } });
     res.status(count ? 204 : 404).end();
   },
 

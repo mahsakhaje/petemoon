@@ -74,3 +74,38 @@ export function distanceText(from: Area, to: Point) {
 
 export const byDistance = <T extends Point>(from: Area, list: T[]) =>
   [...list].sort((a, b) => (distance(from, a) ?? 1e9) - (distance(from, b) ?? 1e9));
+
+/** Addresses the user saved. They stay on this device, like the chosen area. */
+const SAVED = 'addresses';
+
+export function savedAddresses(): Area[] {
+  try {
+    return JSON.parse(localStorage.getItem(SAVED) ?? '[]') as Area[];
+  } catch {
+    return [];
+  }
+}
+
+export function storeAddresses(list: Area[]) {
+  try {
+    localStorage.setItem(SAVED, JSON.stringify(list));
+  } catch {
+    /* storage is full or blocked */
+  }
+}
+
+/** The device position, or a sentence saying why it could not be read. */
+export function currentPosition(): Promise<{ lat: number; lng: number }> {
+  return new Promise((resolve, reject) => {
+    // Browsers only give the position over https or on localhost.
+    if (!window.isSecureContext) return reject(new Error('مرورگر فقط در نشانی امن (https) موقعیت را می‌دهد. محله را انتخاب کنید یا آدرس را روی نقشه بگذارید.'));
+    if (!navigator.geolocation) return reject(new Error('این دستگاه موقعیت مکانی ندارد.'));
+    navigator.geolocation.getCurrentPosition(
+      (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      (error) => reject(new Error(error.code === error.PERMISSION_DENIED
+        ? 'دسترسی به موقعیت بسته است. آن را در تنظیمات مرورگر یا گوشی باز کنید.'
+        : 'موقعیت پیدا نشد. GPS را روشن کنید و دوباره بزنید.')),
+      { timeout: 10_000, maximumAge: 60_000 }
+    );
+  });
+}
