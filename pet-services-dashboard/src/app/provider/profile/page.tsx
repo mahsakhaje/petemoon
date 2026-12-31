@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
+import { PhotoUpload } from '@/components/provider/photo-upload';
 import { Documents } from '@/components/documents';
 import { ProfileForm } from '@/components/profile-form';
 import { Me } from '@/lib/provider';
@@ -15,6 +16,7 @@ export default function Page() {
         تغییرها بلافاصله در اپ دیده می‌شوند. برای نمایش فاصله تا کاربر، مختصات را وارد کنید (در نقشه روی محل خود نگه دارید و دو عدد را کپی کنید).
       </p>
       {data && <Documents listPath="/providers/me/documents" filePath="/providers/me/documents" canEdit={!data.isApproved} />}
+      <PhotoUpload />
       <ProfileForm path="/providers/me" title="پروفایل مرکز" />
     </div>
   );

@@ -37,7 +37,10 @@ export function ProfileForm({ path, title }: { path: string; title?: string }) {
   }, [data, values]);
 
   const trainerOnly = ['specialty', 'experienceYears', 'studentCount'];
-  const shown = fields.filter(([key]) => !data || data.type === 'TRAINER' || !trainerOnly.includes(key));
+  // A provider uploads a picture instead of typing its address.
+  const shown = fields
+    .filter(([key]) => !(path === '/providers/me' && key === 'imageUrl'))
+    .filter(([key]) => !data || data.type === 'TRAINER' || !trainerOnly.includes(key));
 
   const save = useMutation({
     mutationFn: (v: Values) =>

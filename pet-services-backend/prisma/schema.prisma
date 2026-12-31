@@ -96,6 +96,8 @@ model Provider {
   services Service[]
   bookings Booking[]
   orders   Order[]
+  photo    ProviderPhoto?
+  records  VisitRecord[]
   doctors   Doctor[]
   documents ProviderDocument[]
 
@@ -134,6 +136,10 @@ model Booking {
   status      BookingStatus @default(PENDING)
   notes       String?
   totalAmount Decimal       @db.Decimal(12, 0)
+  // The pet the visit is for. Choosing it lets the clinic add to that pet's record.
+  petId          String?
+  confirmedAt    DateTime?
+  reminderSentAt DateTime?
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
@@ -141,9 +147,12 @@ model Booking {
   provider Provider @relation(fields: [providerId], references: [id])
   service  Service  @relation(fields: [serviceId], references: [id])
   payment  Payment?
+  pet      Pet?          @relation(fields: [petId], references: [id], onDelete: SetNull)
+  records  VisitRecord[]
 
   @@index([userId])
   @@index([providerId])
+  @@index([scheduledAt])
 }
 
 model Order {
@@ -281,6 +290,8 @@ model Pet {
   user      User           @relation(fields: [userId], references: [id])
   reminders Reminder[]
   weights   WeightRecord[]
+  bookings  Booking[]
+  records   VisitRecord[]
 
   @@index([userId])
 }
@@ -291,6 +302,7 @@ model Reminder {
   title     String
   dueAt     DateTime
   done      Boolean  @default(false)
+  smsSentAt DateTime?
   createdAt DateTime @default(now())
 
   pet Pet @relation(fields: [petId], references: [id], onDelete: Cascade)
@@ -348,4 +360,39 @@ model ProviderDocument {
   provider Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
 
   @@index([providerId])
+}
+
+// The picture a provider uploads of their place. Public once uploaded.
+model ProviderPhoto {
+  providerId String   @id
+  mimeType   String
+  data       Bytes
+  updatedAt  DateTime @updatedAt
+
+  provider Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+}
+
+enum RecordKind {
+  VACCINE
+  DEWORM
+  VISIT
+}
+
+// What a clinic noted after seeing a pet. The owner sees all of them; a clinic only its own.
+model VisitRecord {
+  id         String     @id @default(uuid())
+  petId      String
+  providerId String
+  bookingId  String
+  kind       RecordKind
+  title      String
+  note       String?
+  nextDueAt  DateTime?
+  createdAt  DateTime   @default(now())
+
+  pet      Pet      @relation(fields: [petId], references: [id], onDelete: Cascade)
+  provider Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  booking  Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([petId])
 }

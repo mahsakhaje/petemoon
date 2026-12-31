@@ -24,7 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     fetchPublic<{ data: Article[] }>('/articles'),
   ]);
   const paths = [
-    '/', '/explore', '/search', '/privacy', '/terms',
+    '/', '/explore', '/search', '/emergency', '/privacy', '/terms',
     ...providers.filter((p) => p.type !== 'SHOP').map((p) => `/${routes[p.type]}/${p.id}`),
     ...(parks?.data ?? []).map((p) => `/park/${p.id}`),
     ...(articles?.data ?? []).map((a) => `/education/${a.id}`),

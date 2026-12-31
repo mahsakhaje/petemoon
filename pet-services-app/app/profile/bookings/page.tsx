@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { api, toman } from '@/lib/api';
+import Link from 'next/link';
+import { api, ProviderType, routes, toman } from '@/lib/api';
 import { useApi } from '@/lib/hooks';
 import Gate from '@/components/Gate';
 import { card, Empty, Loading } from '@/components/ui';
@@ -13,8 +14,9 @@ interface Item {
   scheduledAt?: string;
   endsAt?: string | null;
   createdAt: string;
-  provider: { name: string };
-  service?: { name: string };
+  provider: { id: string; name: string; type: ProviderType };
+  service?: { id: string; name: string };
+  pet?: { name: string } | null;
 }
 
 const labels: Record<string, string> = {
@@ -56,12 +58,15 @@ function List({ title, base }: { title: string; base: '/bookings' | '/orders' })
         <div key={item.id} className={`${card} p-4 flex justify-between gap-3 text-sm`}>
           <span>
             <b className="block text-base">{item.provider.name}</b>
-            <span className="block">{item.service?.name} · {toman(item.totalAmount)}</span>
+            <span className="block">{item.service?.name}{item.pet && ` · ${item.pet.name}`} · {toman(item.totalAmount)}</span>
             <span className="text-ink-soft">{date(item.scheduledAt ?? item.createdAt)}{item.endsAt && ` تا ${date(item.endsAt)}`}</span>
           </span>
           <span className="text-left shrink-0">
             <span className="block">{labels[item.status] ?? item.status}</span>
             {(item.status === 'PENDING' || (item.status === 'CONFIRMED' && new Date(item.scheduledAt!) > new Date())) && <button type="button" onClick={() => window.confirm('لغو شود؟') && cancel(item.id)} className="text-coral-700 mt-2">لغو</button>}
+            {item.service && item.provider.type !== 'SHOP' && (item.status === 'COMPLETED' || item.status === 'CANCELLED') && (
+              <Link href={`/${routes[item.provider.type]}/${item.provider.id}?book=${item.service.id}`} className="block text-brand-600 font-bold mt-2">رزرو دوباره</Link>
+            )}
           </span>
         </div>
       ))}

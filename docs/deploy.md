@@ -27,6 +27,7 @@ APP_ENV=production
 CORS_ORIGINS=https://app.example.ir,https://panel.example.ir
 KAVENEGAR_API_KEY=...
 KAVENEGAR_SENDER=...
+APP_URL=https://app.example.ir   # لینک داخل پیامک‌های یادآوری
 ```
 ```bash
 docker compose up -d --build
@@ -71,3 +72,6 @@ docker compose exec -T db pg_dump -U petuser pet_services | gzip > backup-$(date
 - [ ] seed نمایشی اجرا **نشده** باشد
 - [ ] پیامک ورود و رزرو با شماره‌ی واقعی امتحان شود
 - [ ] یک رزرو کامل از اندروید تا پنل انجام شود
+
+## پیامک‌های یادآوری
+خود بک‌اند هر ۱۰ دقیقه، بین ۹ صبح تا ۹ شب، یک روز قبل از نوبت تأییدشده و یادآورهای حیوان پیامک می‌فرستد. با `SMS_NOTIFICATIONS=off` خاموش می‌شود. هزینه‌ی پیامک را در نظر بگیرید.

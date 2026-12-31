@@ -64,7 +64,22 @@ export const analyticsController = {
       prisma.order.groupBy({ by: ['status'], where, _count: { _all: true } }),
     ]);
 
+    // The three questions of the pilot.
+    const made = await prisma.booking.findMany({ where, select: { userId: true, status: true, createdAt: true, confirmedAt: true, scheduledAt: true } });
+    const TWO_HOURS = 2 * 3_600_000;
+    const answerable = made.filter((b) => b.confirmedAt || b.createdAt.getTime() < Date.now() - TWO_HOURS);
+    const due = made.filter((b) => b.scheduledAt < new Date());
+    const perUser = new Map<string, number>();
+    for (const b of made) if (b.status !== 'CANCELLED') perUser.set(b.userId, (perUser.get(b.userId) ?? 0) + 1);
+    const percent = (part: number, whole: number) => (whole ? Math.round((part / whole) * 100) : null);
+    const pilot = {
+      confirmedFast: percent(answerable.filter((b) => b.confirmedAt && b.confirmedAt.getTime() - b.createdAt.getTime() <= TWO_HOURS).length, answerable.length),
+      completed: percent(due.filter((b) => b.status === 'COMPLETED').length, due.length),
+      returning: percent([...perUser.values()].filter((n) => n > 1).length, perUser.size),
+    };
+
     res.json({
+      pilot,
       days,
       visitors: sessions[0]?.count ?? 0,
       newUsers,

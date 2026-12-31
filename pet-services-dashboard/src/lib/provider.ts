@@ -20,6 +20,7 @@ export interface ProviderBooking {
   totalAmount: string;
   user: { name: string; phone: string };
   service: { name: string };
+  pet?: { name: string; species: string } | null;
 }
 
 export const typeLabels: Record<string, string> = {

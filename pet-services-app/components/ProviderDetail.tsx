@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Award, Bed, BriefcaseMedical, Check, ChevronLeft, GraduationCap, Minus, Plus, Users, Utensils, Video } from 'lucide-react';
@@ -20,6 +20,12 @@ export default function ProviderDetail({ id, type, initial }: { id: string; type
   const mounted = useMounted();
   const area = useArea();
   const [booking, setBooking] = useState<{ serviceId?: string } | null>(null);
+
+  // "Book again" arrives with ?book=<service id>.
+  useEffect(() => {
+    const serviceId = new URLSearchParams(window.location.search).get('book');
+    if (serviceId) setBooking({ serviceId });
+  }, []);
 
   if (error instanceof ApiError && error.status === 404) return <p className="px-6 py-16 text-center">این مورد پیدا نشد.</p>;
   if (!provider) return <Loading error={error} />;

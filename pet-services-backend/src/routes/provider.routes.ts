@@ -4,6 +4,8 @@ import { analyticsController } from '../controllers/analytics.controller';
 import { providerController } from '../controllers/provider.controller';
 import { clinicOnly, panelController } from '../controllers/panel.controller';
 import { documentController } from '../controllers/document.controller';
+import { photoController } from '../controllers/photo.controller';
+import { recordController } from '../controllers/record.controller';
 import { authenticate, requireRole } from '../middleware/auth.middleware';
 
 const router = Router();
@@ -28,7 +30,13 @@ router.get('/me/documents', own, asyncHandler(documentController.mine));
 router.post('/me/documents', own, express.json({ limit: '5mb' }), asyncHandler(documentController.upload));
 router.get('/me/documents/:id', own, asyncHandler(documentController.download));
 router.delete('/me/documents/:id', own, asyncHandler(documentController.remove));
+router.post('/me/photo', own, express.json({ limit: '2mb' }), asyncHandler(photoController.upload));
+router.delete('/me/photo', own, asyncHandler(photoController.remove));
+router.get('/me/bookings/:id/records', own, clinicOnly, asyncHandler(recordController.forBooking));
+router.post('/me/bookings/:id/records', own, clinicOnly, asyncHandler(recordController.add));
 // Must stay after the /me routes so that "me" is not read as an id.
+router.get('/:id/photo', asyncHandler(photoController.show));
+router.get('/:id/slots', asyncHandler(providerController.slots));
 router.get('/:id', asyncHandler(providerController.getPublic));
 
 export default router;

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Bell, ChevronDown, ChevronLeft, MapPin, Search, Stethoscope } from 'lucide-react';
+import { Bell, ChevronDown, ChevronLeft, MapPin, Siren, Search, Stethoscope } from 'lucide-react';
 import { Overview, Park, Provider, routes, toman } from '@/lib/api';
 import { useApi, useMounted, useToken } from '@/lib/hooks';
 import { AREAS, byDistance, distanceText, setArea, useArea } from '@/lib/location';
@@ -97,6 +97,12 @@ export default function Home({ initialProviders, initialParks }: { initialProvid
       </header>
 
       <div className="py-5 space-y-7">
+        <Link href="/emergency" className="mx-6 flex items-center gap-3 rounded-2xl bg-coral-50 text-coral-700 px-4 py-3">
+          <Siren />
+          <span className="flex-1"><b className="block text-sm">وضعیت اورژانسی؟</b><span className="text-xs">کلینیک‌های باز نزدیک شما</span></span>
+          <ChevronLeft size={18} />
+        </Link>
+
         <div className="mx-6 relative overflow-hidden rounded-3xl bg-gradient-to-l from-brand-600 to-brand-500 text-white p-6">
           <h2 className="text-xl font-bold mb-2">ویزیت آنلاین دامپزشک</h2>
           <p className="text-brand-100 text-sm max-w-[13rem] mb-4">پاسخ به سوالات سلامت حیوان شما</p>

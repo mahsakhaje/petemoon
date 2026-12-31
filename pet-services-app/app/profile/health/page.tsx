@@ -2,10 +2,13 @@
 
 import { FormEvent, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { api, Overview } from '@/lib/api';
+import { api, Overview, VisitRecord } from '@/lib/api';
 import { useApi } from '@/lib/hooks';
 import Gate from '@/components/Gate';
 import { card, Empty, fa, field, Loading, primary } from '@/components/ui';
+
+const kinds = { VACCINE: 'واکسن', DEWORM: 'ضدانگل', VISIT: 'ویزیت' };
+const day = (value: string) => new Date(value).toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran' });
 
 export default function Page() {
   return (
@@ -18,6 +21,7 @@ export default function Page() {
 function Weights() {
   const me = useApi<Overview>('/users/me/overview');
   const weights = useApi<{ data: { id: string; petId: string; kg: number; recordedAt: string }[] }>('/users/me/weights');
+  const visits = useApi<{ data: VisitRecord[] }>('/users/me/records');
   const [petId, setPetId] = useState('');
   const [kg, setKg] = useState('');
   const [failed, setFailed] = useState(false);
@@ -67,6 +71,23 @@ function Weights() {
         <button className={`${primary} !w-24`}>ثبت</button>
       </form>
       {failed && <p role="alert" className="text-sm text-coral-700">ثبت نشد.</p>}
+      <section className="space-y-3">
+        <h2 className="font-bold text-lg">پرونده‌ی واکسن و ویزیت</h2>
+        {visits.data?.data.filter((v) => v.petId === petId).map((v) => (
+          <div key={v.id} className={`${card} p-4 text-sm space-y-1`}>
+            <div className="flex justify-between gap-2">
+              <b>{kinds[v.kind]}: {v.title}</b>
+              <span className="text-ink-soft shrink-0">{day(v.createdAt)}</span>
+            </div>
+            <p className="text-ink-soft">{v.provider.name}</p>
+            {v.note && <p>{v.note}</p>}
+            {v.nextDueAt && <p className="text-brand-600">نوبت بعدی: {day(v.nextDueAt)}</p>}
+          </div>
+        ))}
+        {visits.data && !visits.data.data.some((v) => v.petId === petId) && (
+          <Empty>هنوز موردی ثبت نشده است. هنگام رزرو کلینیک، حیوان را انتخاب کنید تا کلینیک بتواند ثبت کند.</Empty>
+        )}
+      </section>
     </>
   );
 }

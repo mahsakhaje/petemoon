@@ -6,6 +6,7 @@ import api from '@/lib/api';
 import { Bars, eventLabels, fa, statusLabels } from '@/components/bars';
 
 interface Analytics {
+  pilot: { confirmedFast: number | null; completed: number | null; returning: number | null };
   visitors: number;
   newUsers: number;
   events: Record<string, number>;
@@ -50,6 +51,18 @@ export default function AnalyticsPage() {
               <div key={label} className="rounded-xl border border-neutral-200 p-4 dark:border-neutral-800">
                 <p className="text-sm text-neutral-500">{label}</p>
                 <p className="text-2xl font-bold">{fa(n)}</p>
+              </div>
+            ))}
+          </div>
+          <div className="grid grid-cols-3 gap-4">
+            {([
+              ['تأیید در کمتر از ۲ ساعت', data.pilot.confirmedFast],
+              ['رزروهای انجام‌شده', data.pilot.completed],
+              ['کاربران با بیش از یک رزرو', data.pilot.returning],
+            ] as [string, number | null][]).map(([label, n]) => (
+              <div key={label} className="rounded-xl border border-neutral-200 p-4 dark:border-neutral-800">
+                <p className="text-sm text-neutral-500">{label}</p>
+                <p className="text-2xl font-bold">{n === null ? '—' : `${fa(n)}٪`}</p>
               </div>
             ))}
           </div>

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { mediaUrl } from './api';
 import { SITE_NAME } from './site';
 
 export function pageMeta(title: string, description: string | null | undefined, path: string, image?: string | null): Metadata {
@@ -7,6 +8,6 @@ export function pageMeta(title: string, description: string | null | undefined, 
     title,
     description: text,
     alternates: { canonical: path },
-    openGraph: { title, description: text, url: path, siteName: SITE_NAME, locale: 'fa_IR', type: 'website', ...(image ? { images: [image] } : {}) },
+    openGraph: { title, description: text, url: path, siteName: SITE_NAME, locale: 'fa_IR', type: 'website', ...(image ? { images: [mediaUrl(image)!] } : {}) },
   };
 }

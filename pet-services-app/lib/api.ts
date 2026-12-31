@@ -35,6 +35,19 @@ export interface Provider {
   specialty: string | null;
   experienceYears: number | null;
   studentCount: number | null;
+  closedWeekdays?: number[];
+  closedDates?: string[];
+}
+
+export interface VisitRecord {
+  id: string;
+  petId: string;
+  kind: 'VACCINE' | 'DEWORM' | 'VISIT';
+  title: string;
+  note: string | null;
+  nextDueAt: string | null;
+  createdAt: string;
+  provider: { name: string };
 }
 
 export interface Doctor {
@@ -78,6 +91,9 @@ export const routes: Record<ProviderType, 'clinic' | 'petshop' | 'boarding' | 't
   SHOP: 'petshop',
   BOARDING: 'boarding',
 };
+
+/** An uploaded picture is stored as a path on the API; other addresses are used as they are. */
+export const mediaUrl = (url: string | null | undefined) => (url?.startsWith('/api/') ? new URL(url, API_URL).href : url);
 
 export const toman = (value: string | number) => `${Number(value).toLocaleString('fa-IR')} تومان`;
 

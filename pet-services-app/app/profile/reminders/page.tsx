@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { api, Overview } from '@/lib/api';
 import { useApi } from '@/lib/hooks';
 import { daysLeft } from '@/lib/format';
+import DateField from '@/components/DateField';
 import Gate from '@/components/Gate';
 import { card, Empty, field, Loading, primary } from '@/components/ui';
 
@@ -36,8 +37,12 @@ function Reminders() {
 
   function submit(event: FormEvent) {
     event.preventDefault();
+    if (!form.date) {
+      setFailed(true);
+      return;
+    }
     run(async () => {
-      await api('/users/me/reminders', { method: 'POST', body: { petId: form.petId, title: form.title, dueAt: new Date(form.date).toISOString() } });
+      await api('/users/me/reminders', { method: 'POST', body: { petId: form.petId, title: form.title, dueAt: new Date(`${form.date}T10:00:00+03:30`).toISOString() } });
       setForm({ petId: '', title: '', date: '' });
     });
   }
@@ -49,7 +54,7 @@ function Reminders() {
         <div key={r.id} className={`${card} p-4 flex justify-between items-center gap-3`}>
           <span>
             <b className="block">{r.title}</b>
-            <span className="text-sm text-ink-soft">{r.pet.name} · {new Date(r.dueAt).toLocaleDateString('fa-IR')} · {daysLeft(r.dueAt)}</span>
+            <span className="text-sm text-ink-soft">{r.pet.name} · {new Date(r.dueAt).toLocaleDateString('fa-IR', { timeZone: 'Asia/Tehran' })} · {daysLeft(r.dueAt)}</span>
           </span>
           <button type="button" onClick={() => run(() => api(`/users/me/reminders/${r.id}/done`, { method: 'PATCH' }))} className="text-brand-600 text-sm font-bold shrink-0">انجام شد</button>
         </div>
@@ -61,7 +66,8 @@ function Reminders() {
           {data.pets.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
         <input required aria-label="عنوان" placeholder="مثلاً واکسن هاری" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={field} />
-        <input required type="date" aria-label="تاریخ" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className={field} />
+        <DateField label="تاریخ" value={form.date} days={750} onChange={(date) => setForm({ ...form, date })} />
+        <p className="text-xs text-ink-faint">یک روز قبل، پیامک یادآوری می‌فرستیم.</p>
         <button className={primary}>ثبت یادآور</button>
         {failed && <p role="alert" className="text-sm text-coral-700">انجام نشد.</p>}
       </form>

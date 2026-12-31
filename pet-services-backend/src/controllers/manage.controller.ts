@@ -14,7 +14,8 @@ export const providerSchema = z.object({
   address: text(300),
   contactPhone: text(20),
   hours: text(100),
-  imageUrl: z.union([z.literal(''), z.string().url().max(500)]).nullish().transform((v) => (v === '' ? null : v)),
+  // An address, or the path of an uploaded picture.
+  imageUrl: z.union([z.literal(''), z.string().url().max(500), z.string().regex(/^\/api\/providers\/[\w-]+\/photo\?v=\d+$/)]).nullish().transform((v) => (v === '' ? null : v)),
   features: z.array(z.string().trim().min(1).max(60)).max(30),
   lat: z.number().min(-90).max(90).nullish(),
   lng: z.number().min(-180).max(180).nullish(),
@@ -82,7 +83,7 @@ export const manageController = {
     const { status } = z.object({ status: z.enum(['CONFIRMED', 'COMPLETED', 'CANCELLED']) }).parse(req.body);
     const booking = await prisma.booking.update({
       where: { id: req.params.id },
-      data: { status },
+      data: { status, ...(status === 'CONFIRMED' ? { confirmedAt: new Date() } : {}) },
       include: { user: { select: { phone: true } }, provider: { select: { name: true } } },
     });
     notifyOwner(booking, status);

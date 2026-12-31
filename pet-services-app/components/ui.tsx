@@ -4,11 +4,13 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { ArrowRight, Heart, Star, X } from 'lucide-react';
+import { mediaUrl } from '@/lib/api';
 import { FavoriteType, toggleFavorite, useFavorites } from '@/lib/favorites';
 
 export const fa = (n: number) => n.toLocaleString('fa-IR', { maximumFractionDigits: 1 });
 
-export function Photo({ url, className, round }: { url?: string | null; className: string; round?: boolean }) {
+export function Photo({ url: stored, className, round }: { url?: string | null; className: string; round?: boolean }) {
+  const url = mediaUrl(stored);
   // Remember which address failed, so a new one is tried again.
   const [failed, setFailed] = useState<string | null>(null);
   const shape = round ? 'rounded-full' : '';

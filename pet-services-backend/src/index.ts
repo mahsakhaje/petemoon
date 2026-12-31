@@ -15,6 +15,7 @@ import articleRoutes from './routes/article.routes';
 import parkRoutes from './routes/park.routes';
 import doctorRoutes from './routes/doctor.routes';
 import reviewRoutes from './routes/review.routes';
+import { startReminders } from './lib/reminders';
 import { errorHandler } from './middleware/error.middleware';
 
 
@@ -28,10 +29,10 @@ app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   next();
 });
-// Document uploads are larger; their route reads the body itself, after checking who is sending it.
+// Document and picture uploads are larger; their route reads the body itself, after checking who is sending it.
 const json = express.json();
 app.use((req, res, next) =>
-  req.method === 'POST' && /\/documents\/?$/.test(req.path) ? next() : json(req, res, next)
+  req.method === 'POST' && /\/(documents|photo)\/?$/.test(req.path) ? next() : json(req, res, next)
 );
 
 app.use('/api/auth', authRoutes);
@@ -55,6 +56,7 @@ app.use(errorHandler);
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT} (${config.appEnv})`);
+  startReminders();
 });
 
 export default app;

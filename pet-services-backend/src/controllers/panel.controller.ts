@@ -35,7 +35,7 @@ export const panelController = {
     const { status } = z.object({ status: z.enum(['CONFIRMED', 'COMPLETED', 'CANCELLED']) }).parse(req.body);
     const { count } = await prisma.booking.updateMany({
       where: { id: req.params.id, providerId: req.user!.id, status: { in: [...bookingMoves[status]] } },
-      data: { status },
+      data: { status, ...(status === 'CONFIRMED' ? { confirmedAt: new Date() } : {}) },
     });
     if (!count) {
       res.status(409).json({ message: 'This booking cannot be changed' });

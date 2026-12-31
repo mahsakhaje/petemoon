@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import { withRatings } from '../lib/ratings';
 import { config } from '../lib/config';
+import { slotsFor } from '../lib/slots';
 import { AuthRequest } from '../middleware/auth.middleware';
 import { providerSchema } from './manage.controller';
 
@@ -29,6 +30,8 @@ const publicFields = {
   opensAt: true,
   closesAt: true,
   is24h: true,
+  closedWeekdays: true,
+  closedDates: true,
   specialty: true,
   experienceYears: true,
   studentCount: true,
@@ -86,6 +89,22 @@ export const providerController = {
     res.json({ ...rated, doctors: await withRatings('DOCTOR', provider.doctors) });
   },
 
+  /** Appointment times of one service on one day, and which are still free. */
+  async slots(req: AuthRequest, res: Response): Promise<void> {
+    const { serviceId, date } = z
+      .object({ serviceId: z.string().uuid(), date: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/) })
+      .parse(req.query);
+    const service = await prisma.service.findFirst({
+      where: { id: serviceId, providerId: req.params.id, isActive: true, provider: { isApproved: true, isActive: true } },
+      include: { provider: true },
+    });
+    if (!service) {
+      res.status(404).json({ message: 'Service not found' });
+      return;
+    }
+    res.json({ data: await slotsFor(service, service.provider, date) });
+  },
+
   async getProfile(req: AuthRequest, res: Response): Promise<void> {
     const provider = await prisma.provider.findUnique({
       where: { id: req.user!.id },
@@ -124,6 +143,7 @@ export const providerController = {
           user: { select: { id: true, name: true, phone: true } },
           service: { select: { id: true, name: true, price: true } },
           payment: true,
+          pet: { select: { id: true, name: true, species: true } },
         },
         orderBy: { createdAt: 'desc' },
         skip: (Number(page) - 1) * Number(limit),
